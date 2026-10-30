@@ -1339,6 +1339,9 @@
       {title:'Planos técnicos',desc:'Juego completo sellado',on:true},
       {title:'Tramitación',desc:'Gestión ante el Ayuntamiento',on:true} ] }; }
   function restore(s){
+    const d=DEFAULT_SNAP(); s=Object.assign({}, d, s||{});
+    ['serviceOrder','process','areas'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=d[k]; });
+    if(!s.services||typeof s.services!=='object') s.services=d.services;
     $('i-cliente').value=s.cliente||''; $('i-proyecto').value=s.proyecto||''; $('i-ubic').value=s.ubic||'';
     currentClienteId=s.cliente_id||null;
     state.niveles=s.niveles; state.metrajeMode=s.metrajeMode; state.areaUniforme=s.areaUniforme; state.areas=(s.areas||[]).slice();
@@ -1564,7 +1567,7 @@
       if(error||!data){ toast('Error abriendo', false); return; }
       currentQuoteId=data.id; setEstadoSeg(data.estado||'borrador');
       restore(data.data); $('doc-numero').textContent=data.numero||'(sin guardar)'; viewCotizador();
-    }catch(e){ toast('Error de conexión', false); }
+    }catch(e){ console.error('abrirCotizacion:', e); toast(isNetErr(e)?'Error de conexión':'No se pudo abrir: '+(e.message||e), false); }
   }
   function nuevaCotizacion(){
     currentQuoteId=null; currentClienteId=null; setEstadoSeg('borrador');
