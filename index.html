@@ -530,7 +530,7 @@
       (canDel?'<button class="row-del" data-del-tipo="'+r.tipo+'" data-del-id="'+(r.id||'')+'">✕</button>':'')+
     '</div>';
   }
-  function abrirCotiz(tipo,rid){ if(tipo==='remod'&&rid) RemodMod.abrir(rid); else if(tipo==='general'&&rid) GenMod.abrir(rid); else abrirModulo('planos', rid||null); }
+  function abrirCotiz(tipo,rid){ if((tipo==='remod'||tipo==='remodelacion')&&rid) RemodMod.abrir(rid); else if(tipo==='general'&&rid) GenMod.abrir(rid); else if(tipo==='planos'||!rid) abrirModulo('planos', rid||null); else toast('Tipo de cotización desconocido: '+tipo,true); }
   function reRenderActual(){
     if(!$('v-cli').classList.contains('hide')){ if(cliDetailId){ const c=clientes.find(x=>x.id===cliDetailId); c?renderClienteDetalle(c):renderClientes(); } else renderClientes(); }
     else if(!$('v-cot').classList.contains('hide')) renderCotizar();
@@ -664,7 +664,7 @@
     const fb=e.target.closest('[data-f]'); if(fb){ cotFiltro=fb.dataset.f; renderCotizar(); return; }
     const del=e.target.closest('[data-del-id]'); if(del){ borrarCotiz(del.dataset.delTipo, del.dataset.delId); return; }
     const card=e.target.closest('[data-go]'); if(card){ const go=card.dataset.go; if(go==='remod') RemodMod.nuevo(); else if(go==='general') GenMod.nuevo(); else abrirModulo('planos'); return; }
-    const row=e.target.closest('[data-openrow]'); if(row){ const tipo=row.dataset.tipo, rid=row.dataset.rid; if(tipo==='remod'&&rid) RemodMod.abrir(rid); else abrirModulo('planos', rid||null); }
+    const row=e.target.closest('[data-openrow]'); if(row){ abrirCotiz(row.dataset.tipo, row.dataset.rid); }
   });
 
   // ================= EMBED (temporal, hasta fusión 2b/2c) =================
