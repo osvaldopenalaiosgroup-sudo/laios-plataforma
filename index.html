@@ -690,7 +690,7 @@
         sb.from('empresa').select('*').eq('id',1).single()
       ]);
       clientes=cl.data||[];
-      allQuotes=(qc.data||[]).map(r=>({...r, tipo: r.tipo==='remodelacion'?'remod':r.tipo}));
+      allQuotes=(qc.data||[]).map(r=>{ const c=r.cliente_id?clientes.find(x=>x.id===r.cliente_id):null; return {...r, tipo: r.tipo==='remodelacion'?'remod':r.tipo, cliente_nombre:(c&&c.nombre)||r.cliente_nombre}; });
       if(emp.data) ajustes=emp.data;
       renderDash();
     }catch(e){ console.error(e); }
@@ -1159,7 +1159,7 @@
     const datos={nombre:$('c-nombre').value.trim(),contacto:$('c-contacto').value.trim()||null,rnc:$('c-rnc').value.trim()||null};
     if(!datos.nombre){ toast('El nombre no puede estar vacío',true); return; }
     try{
-      if(cliDetailId){ const {error}=await sb.from('clientes').update(datos).eq('id',cliDetailId); if(error){toast('Error al guardar',true);return;} const c=clientes.find(x=>x.id===cliDetailId); if(c)Object.assign(c,datos); toast('Cliente actualizado'); renderClienteDetalle(clientes.find(x=>x.id===cliDetailId)); }
+      if(cliDetailId){ const {error}=await sb.from('clientes').update(datos).eq('id',cliDetailId); if(error){toast('Error al guardar',true);return;} const c=clientes.find(x=>x.id===cliDetailId); const cambio=c&&c.nombre!==datos.nombre; if(c)Object.assign(c,datos); if(cambio){ try{ await sb.from('cotizaciones').update({cliente_nombre:datos.nombre}).eq('cliente_id',cliDetailId); }catch(e){ console.error(e); } allQuotes.forEach(q=>{ if(q.cliente_id===cliDetailId) q.cliente_nombre=datos.nombre; }); } toast('Cliente actualizado'); renderClienteDetalle(clientes.find(x=>x.id===cliDetailId)); }
       else { const {data,error}=await sb.from('clientes').insert(datos).select().single(); if(error){toast('Error al crear',true);return;} clientes.push(data); clientes.sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')); toast('Cliente creado'); renderClientes(); }
     }catch(e){ toast('Error de conexión',true); }
   }
