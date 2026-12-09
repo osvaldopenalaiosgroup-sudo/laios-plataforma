@@ -915,15 +915,13 @@
   $('est-xls').addEventListener('click',estadoExcel);
   function renderAlerta(){
     const rows=periodRows();
-    const vencidas = rows.filter(q=>q.estado==='vencida').length;
     const porVencer = rows.filter(q=>{ const v=vencInfo(q); return v && v.cls==='soon'; }).length;
     const overdue = rows.filter(q=>{ const v=vencInfo(q); return v && v.cls==='over'; }).length;
     const el=$('dash-alert');
-    if(!vencidas && !porVencer && !overdue){ el.style.display='none'; return; }
+    if(!porVencer && !overdue){ el.style.display='none'; return; }
     const partes=[];
     if(porVencer) partes.push(`<b>${porVencer}</b> por vencer pronto`);
     if(overdue) partes.push(`<b>${overdue}</b> ya vencida(s) sin marcar`);
-    if(vencidas) partes.push(`<b>${vencidas}</b> vencida(s) sin cerrar`);
     el.innerHTML = '⚠️ '+partes.join(' · ')+' — toca para revisar y dar seguimiento';
     el.style.display='';
   }
@@ -1086,8 +1084,7 @@
   $('month-sel').addEventListener('change',e=>{ if(e.target.value) elegirMes(e.target.value); });
   $('bar-chart').addEventListener('click',e=>{ const c=e.target.closest('[data-ym]'); if(c) elegirMes(c.dataset.ym); });
   $('dash-alert').addEventListener('click', ()=>{
-    const hasVenc=periodRows().some(q=>q.estado==='vencida');
-    dashFilter = hasVenc ? 'vencida' : 'enviada';
+    dashFilter = 'enviada';
     [...$('dash-filters').children].forEach(x=>x.classList.toggle('active', x.dataset.f===dashFilter));
     renderDashTable();
     $('dash-list').scrollIntoView({behavior:'smooth', block:'start'});
