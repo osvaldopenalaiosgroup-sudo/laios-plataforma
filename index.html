@@ -429,6 +429,10 @@
   .pg-x{margin-top:14px;width:100%;border:1px solid var(--line-2);background:none;border-radius:999px;padding:10px;cursor:pointer;}
 
   /* solo Osvaldo y Laura ven ganancias, terceros y cobros */
+  #v-dash .dsh .pay-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--teal);color:var(--teal);border-radius:9px;padding:4px 4px 4px 9px;font-family:'IBM Plex Mono';font-size:10.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.12);}
+  #v-dash .dsh .pay-btn .pp{background:var(--teal);color:#fff;border-radius:6px;padding:3px 7px;font-size:10px;letter-spacing:.04em;}
+  #v-dash .dsh .pay-btn:hover{background:#f3ecd9;} #v-dash .dsh .pay-btn:hover .pp{background:#a87400;}
+  #v-dash .dsh .pay-btn.done{border-color:#4a7a52;color:#3b6a43;} #v-dash .dsh .pay-btn.done .pp{background:#4a7a52;}
   html.noadmin .fin, html.noadmin #btn-estado, html.noadmin #btn-recalc, html.noadmin #btn-respaldo, html.noadmin #est-modal, html.noadmin #pg-modal{display:none !important;}
 </style>
 </head>
@@ -850,7 +854,7 @@
       card('Mi ganancia', `<span class="cur">RD$</span>${fmtRD(gs.propio)}`, `<div class="kpi-d up">de ${accMes.length} aceptada(s)</div>`+(gs.sin?`<div class="kpi-d down">${gs.sin} sin desglose</div>`:''))+
       card('De terceros', `<span class="cur">RD$</span>${fmtRD(gs.tercero)}`, '<div class="kpi-d flat">no es ganancia tuya</div>')+
       card('Cobrado en el período', `<span class="cur">RD$</span>${fmtRD(cobradoPeriodo())}`, '<div class="kpi-d flat">pagos recibidos</div>')+
-      card('Por cobrar', `<span class="cur">RD$</span>${fmtRD(porCobrarTotal().monto)}`, `<div class="kpi-d ${porCobrarTotal().n?'down':'flat'}">${porCobrarTotal().n} aceptada(s) con saldo</div>`);
+      card('Por cobrar', `<span class="cur">RD$</span>${fmtRD(porCobrarTotal().monto)}`, `<div class="kpi-d ${porCobrarTotal().n?'down':'flat'}">${porCobrarTotal().n} aceptada(s) con saldo · registra pagos en la columna Cobrado</div>`);
     renderAlerta();
     renderChart();
   }
@@ -996,7 +1000,7 @@
         }
       }
       const acEdit=q.estado==='aceptada'?`<span class="venc info" data-fecha="${q.id}" style="cursor:pointer" title="Cambiar fecha de aceptación">${q.aceptada_at?'':'~ '}acept. ${new Date(q.aceptada_at||q.created_at).toLocaleDateString('es-DO',{day:'2-digit',month:'short'})} ✎</span>`:'';
-      const pg=pagosSum(q), cobCell=q.estado==='aceptada'?`<button class="venc info" data-pay="${q.id}" style="cursor:pointer;border:none" title="Registrar / ver pagos">RD$ ${fmtRD(pg)} / ${fmtRD(q.total)}${pg>=Number(q.total||0)&&pg>0?' ✓':''}</button>`:'<small>—</small>';
+      const pg=pagosSum(q), cobCell=q.estado==='aceptada'?`<button class="pay-btn${pg>=Number(q.total||0)&&pg>0?' done':''}" data-pay="${q.id}" title="Registrar / ver pagos"><span class="pm">RD$ ${fmtRD(pg)} / ${fmtRD(q.total)}${pg>=Number(q.total||0)&&pg>0?' ✓':''}</span><span class="pp">＋ Pago</span></button>`:'<small>—</small>';
       const sel=`<select class="estado-sel b-${q.estado}" data-id="${q.id}">${ESTADOS.map(e=>`<option value="${e}" ${e===q.estado?'selected':''}>${e}</option>`).join('')}</select>`;
       return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}" data-tipo="${q.tipo}"><td class="dt-num">${q.numero||'—'} ${q.tipo==='remod'?'<span class="venc info">rem</span>':''}${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel}<div style="margin-top:4px">${acBadge}${acEdit}</div></td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="gan-c fin">${q.estado==='aceptada'&&(q.tipo==='planos'||q.tipo==='remod'||(q.tipo==='general'&&hasGan(q)))?(hasGan(q)?(dashPeriod!=='todo'&&!inPeriodAceptada(q,dashPeriod)&&q.aceptada_at?'<small>RD$ '+fmtRD(q.ganancia.propio)+' · en '+ML[new Date(q.aceptada_at).getMonth()]+'</small>':'RD$ '+fmtRD(q.ganancia.propio)):'<small>sin desglose</small>'):'<small>—</small>'}</td><td class="num fin">${cobCell}</td><td class="hidem">${fecha}</td></tr>`;
     }).join('');
