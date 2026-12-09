@@ -385,6 +385,7 @@
   .estado-sel.b-enviada{background:rgba(19,47,51,.12);color:var(--teal);border-color:transparent;}
   .estado-sel.b-aceptada{background:rgba(46,125,50,.18);color:#2e7d32;border-color:transparent;}
   .estado-sel.b-vencida{background:rgba(176,0,0,.14);color:#b00020;border-color:transparent;}
+  .estado-sel.b-rechazada{background:rgba(94,53,110,.16);color:#5e356e;border-color:transparent;}
   .estado-sel.b-borrador{background:#e6e2d7;color:#6b6657;border-color:transparent;}
   .venc{font-family:'IBM Plex Mono';font-size:8.5px;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:5px;margin-left:4px;white-space:nowrap;}
   .venc.over{background:rgba(176,0,32,.14);color:#b00020;}
@@ -411,6 +412,7 @@
   .b-enviada{background:rgba(19,47,51,.14);color:var(--teal);}
   .b-aceptada{background:rgba(46,125,50,.18);color:#2e7d32;}
   .b-vencida{background:rgba(176,0,0,.14);color:#b00020;}
+  .b-rechazada{background:rgba(94,53,110,.16);color:#5e356e;}
 
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-family:'IBM Plex Mono';font-size:12.5px;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:600;max-width:90%;text-align:center;}
 
@@ -525,6 +527,7 @@
       <button data-f="enviada">Enviada</button>
       <button data-f="aceptada">Aceptada</button>
       <button data-f="vencida">Vencida</button>
+      <button data-f="rechazada">Rechazada</button>
     </div>
     <div id="dash-list"></div>
   </section>
@@ -675,6 +678,7 @@
         <button type="button" data-e="enviada">Enviada</button>
         <button type="button" data-e="aceptada">Aceptada</button>
         <button type="button" data-e="vencida">Vencida</button>
+        <button type="button" data-e="rechazada">Rechazada</button>
       </div>
     </div>
     <button type="button" class="pdf-btn" id="btn-guardar">Guardar cotización</button>
@@ -1636,7 +1640,7 @@
     const acc=rows.filter(q=>q.estado==='aceptada');
     const accMes=dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod));
     const accMonto=sumaMoneda(accMes);
-    const sent=rows.filter(q=>['enviada','aceptada','vencida'].includes(q.estado)).length;
+    const sent=rows.filter(q=>['enviada','aceptada','vencida','rechazada'].includes(q.estado)).length;
     const tasa= sent? Math.round(acc.length/sent*100):null;
     const dopRows=rows.filter(q=>!esUSD(q));
     const ticket = dopRows.length? Math.round(cot.dop/dopRows.length) : null;
@@ -1748,7 +1752,7 @@
   }
   function diasDesde(q){ if(!q.created_at) return null; return Math.floor((Date.now()-new Date(q.created_at).getTime())/86400000); }
   function vencInfo(q){ if(q.estado!=='enviada') return null; const dd=diasDesde(q); if(dd==null) return null; const left=15-dd; if(left<0) return {cls:'over',txt:'vencida'}; if(left<=3) return {cls:'soon',txt:left===0?'vence hoy':'vence en '+left+'d'}; return null; }
-  const ESTADOS=['borrador','enviada','aceptada','vencida'];
+  const ESTADOS=['borrador','enviada','aceptada','vencida','rechazada'];
   const NOMBRES = {
     'v.oxvald@gmail.com':'Osvaldo',
     'laracepp@gmail.com':'Laura'
