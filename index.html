@@ -562,7 +562,7 @@
     try{
       const [cl,qc,emp]=await Promise.all([
         sb.from('clientes').select('id,nombre,contacto,rnc').order('nombre'),
-        sb.from('cotizaciones').select('id,tipo,numero,cliente_id,cliente_nombre,proyecto,estado,moneda,total,created_at').order('created_at',{ascending:false}),
+        sb.from('cotizaciones').select('id,tipo,numero,cliente_id,cliente_nombre,proyecto,estado,moneda,total,created_at,aceptada_at,ganancia:data->ganancia').order('created_at',{ascending:false}),
         sb.from('empresa').select('*').eq('id',1).single()
       ]);
       clientes=cl.data||[];
@@ -626,6 +626,13 @@
     const card=(cls,lbl,o)=>'<div class="estc '+cls+'"><div class="l"><span class="dot"></span>'+lbl+'</div><div class="v">'+fmtShort(o.m)+'</div><div class="c">'+o.n+' cotización(es)</div></div>';
     return '<div class="est3">'+card('aceptada','Aceptadas',ac)+card('enviada','Pendientes',en)+card('vencida','Vencidas',ve)+'</div>';
   }
+  function ganCards(){
+    const acc=allQuotes.filter(r=>r.tipo==='planos'&&r.estado==='aceptada'&&r.aceptada_at&&inPeriod(r.aceptada_at,dashPeriod));
+    let pro=0,ter=0,sin=0;
+    acc.forEach(q=>{ const g=q.ganancia; if(g&&typeof g==='object'&&g.propio!=null){ pro+=Number(g.propio)||0; ter+=Number(g.tercero)||0; } else sin++; });
+    const card=(lbl,v,c)=>'<div class="kpi"><div class="l">'+lbl+'</div><div class="v">'+fmtShort(v)+'</div><div class="c">'+c+'</div></div>';
+    return '<div class="kpi2">'+card('Mi ganancia (planos)',pro,acc.length+' aceptada(s)'+(sin?' · '+sin+' sin desglose':''))+card('De terceros',ter,'no es ganancia tuya')+'</div>';
+  }
   function renderDash(){
     const rows=allQuotes.filter(r=>inPeriod(r.created_at,dashPeriod));
     const planos=rows.filter(r=>r.tipo==='planos'), remod=rows.filter(r=>r.tipo==='remod');
@@ -643,6 +650,7 @@
       '<div class="segs">'+P.map(x=>'<button data-p="'+x[0]+'" class="'+(dashPeriod===x[0]?'active':'')+'">'+x[1]+'</button>').join('')+'</div>'+
       '<div class="kpi-hero"><div class="l">Total cotizado</div><div class="v">'+fmt(totDop)+'</div>'+(totUsd>0?'<div class="usd">+ US$ '+Number(Math.round(totUsd)).toLocaleString('en-US')+'</div>':'')+'</div>'+
       '<div class="kpi2"><div class="kpi"><div class="l">Planos / Diseño</div><div class="v">'+fmtShort(sumDop(planos))+'</div><div class="c">'+planos.length+' cotización(es)</div></div><div class="kpi"><div class="l">Remodelación</div><div class="v">'+fmtShort(sumDop(remod))+'</div><div class="c">'+remod.length+' cotización(es)</div></div></div>'+
+      ganCards()+
       estadoCards(rows)+
       '<div class="chart"><div class="t">Cotizado por mes · últimos 6</div><div class="bars">'+barsHTML+'</div></div>'+
       '<div class="sec-h">Actividad reciente</div>'+recientes;
