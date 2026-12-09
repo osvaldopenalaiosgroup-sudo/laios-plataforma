@@ -172,6 +172,37 @@
   .doc-notes .deliv-note{margin-top:0;max-width:none;white-space:pre-wrap;font-size:11.5px;color:var(--ink);}
   .field textarea{width:100%;min-height:84px;resize:vertical;background:rgba(255,255,255,.06);border:1px solid rgba(193,187,170,.28);color:#fff;font-family:'Archivo';font-size:13px;line-height:1.45;padding:9px 11px;border-radius:5px;outline:none;transition:border-color .16s var(--ease),background .16s var(--ease);}
   .field textarea:focus{border-color:var(--gold);background:rgba(255,255,255,.1);}
+  /* servicios de terceros + ganancia directa (uso interno) */
+  .ter-btn{flex:none;font-family:'IBM Plex Mono';font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid rgba(193,187,170,.35);background:transparent;color:var(--bone);opacity:.55;cursor:pointer;}
+  .ter-btn:hover{opacity:.9;}
+  .ter-btn.on{opacity:1;background:rgba(221,161,27,.18);border-color:rgba(221,161,27,.6);color:var(--gold);}
+  .gan-box{margin:14px 0 4px;padding:12px 14px;border-radius:10px;background:rgba(221,161,27,.10);border:1px solid rgba(221,161,27,.3);}
+  .gan-box .gt{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);}
+  .gan-box .gv{font-family:'Anton';font-size:26px;color:#fff;margin-top:5px;letter-spacing:.01em;}
+  .gan-box .gv .cur{font-family:'IBM Plex Mono';font-size:11px;color:var(--gold);margin-right:4px;}
+  .gan-box .gs{font-family:'IBM Plex Mono';font-size:10px;color:var(--bone);margin-top:6px;line-height:1.5;}
+  .btn-est{margin-left:auto;font-family:'IBM Plex Mono';font-size:10px;font-weight:600;background:var(--ink);color:#fff;border:none;border-radius:999px;padding:6px 12px;cursor:pointer;}
+  .btn-est:hover{background:var(--teal-soft);}
+  #est-modal{position:fixed;inset:0;background:rgba(19,47,51,.74);z-index:550;display:none;overflow:auto;padding:22px 14px;}
+  #est-modal.show{display:block;}
+  .est-bar{max-width:1060px;margin:0 auto 12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+  .est-bar button{font-family:'IBM Plex Mono';font-size:11.5px;font-weight:600;border:none;border-radius:999px;padding:10px 16px;cursor:pointer;background:var(--gold);color:var(--teal);}
+  .est-bar button.sec{background:rgba(255,255,255,.14);color:#fff;}
+  .est-sheet{background:#fff;color:var(--ink);max-width:1060px;margin:0 auto;padding:30px 34px 26px;border-radius:12px;}
+  .est-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:12px;}
+  .est-head .wm{font-family:'Anton';font-size:30px;letter-spacing:.01em;text-transform:uppercase;} .est-head .wm .g{color:var(--gold);}
+  .est-head .ttl{text-align:right;font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.16em;text-transform:uppercase;line-height:1.7;}
+  .est-head .ttl b{display:block;font-size:13px;}
+  .est-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 18px;}
+  .est-kpis > div{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;}
+  .est-kpis .l{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-2);}
+  .est-kpis .v{font-family:'Anton';font-size:24px;margin-top:5px;} .est-kpis .v.gold{color:var(--gold-ink);}
+  table.est-t{width:100%;border-collapse:collapse;font-size:11.5px;}
+  table.est-t th{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-2);text-align:left;padding:7px 8px;border-bottom:1.5px solid var(--ink);}
+  table.est-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.est-t .n{text-align:right;font-family:'IBM Plex Mono';font-variant-numeric:tabular-nums;white-space:nowrap;}
+  table.est-t tr.tot td{border-top:1.5px solid var(--ink);border-bottom:none;font-weight:700;padding-top:10px;}
+  .est-note{margin-top:14px;font-size:10px;color:var(--gray);line-height:1.55;}
   .deliv-note{font-size:10.5px;color:var(--gray);line-height:1.55;margin-top:14px;max-width:6in;background:rgba(221,161,27,.07);border:1px solid rgba(221,161,27,.22);border-radius:10px;padding:11px 14px;text-wrap:pretty;}
 
   .closing{font-family:'Archivo';font-weight:600;font-size:15px;color:var(--ink);margin:26px 0 0;max-width:5.4in;text-wrap:balance;}
@@ -470,7 +501,7 @@
     <div class="dash-alert" id="dash-alert" style="display:none"></div>
     <div class="kpi-grid" id="kpi-grid"></div>
     <div class="cb"><div class="cb-head"><span>Cotizado por mes</span><span class="cb-sub">últimos 6 meses</span></div><div id="bar-chart" class="bars"></div></div>
-    <div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-venc" id="btn-venc" style="display:none"></button></div>
+    <div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>
     <div class="dash-filters" id="dash-filters">
       <button class="active" data-f="todas">Todas</button>
       <button data-f="borrador">Borrador</button>
@@ -614,6 +645,11 @@
     </details>
 
     <hr>
+    <div class="sec-label">Mi ganancia (interno)</div>
+    <div class="hint">Marca <b>Tercero</b> en los servicios que ejecuta otro profesional: su precio no es ganancia tuya. No sale en el PDF del cliente.</div>
+    <div class="gan-box" id="gan-box"></div>
+
+    <hr>
     <div class="sec-label">Guardar en la nube</div>
     <div class="field">
       <label style="display:block;margin-bottom:6px;">Estado</label>
@@ -733,6 +769,11 @@
 
 <button type="button" id="fp-close">Cerrar vista ✕</button>
 
+<div id="est-modal" role="dialog" aria-label="Estado de cuenta">
+  <div class="est-bar"><button id="est-pdf">Descargar PDF</button><button id="est-xls">Descargar Excel</button><button class="sec" id="est-close">Cerrar ✕</button></div>
+  <div class="est-sheet" id="est-doc"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -743,7 +784,7 @@
     niveles:1, metrajeMode:'uniforme', areaUniforme:100, areas:[100],
     piscina:true, itbis:false, showDetail:false, cur:'RD', fiscal:false,
     serviceOrder:['levarq','arq','levest','est','elec','san','interior','paisaje','render','visor3d','pap','tram'],
-    renderQty:1, paisajeM2:100, notes:'',
+    renderQty:1, paisajeM2:100, notes:'', terceros:{est:true,elec:true}, gan:{propio:0,tercero:0,bruto:0,descuento:0},
     services:{levarq:false,arq:true,levest:false,est:true,elec:true,san:true,interior:false,paisaje:false,pap:true,tram:false,render:false,visor3d:false},
     process:[
       {title:'Levantamiento', desc:'Medición y registro del sitio', on:true},
@@ -954,11 +995,11 @@
 
     const svc=(code,title,sub,rows,cap)=>`<div class="svc"><div class="svc-n">${code}</div><div class="svc-body"><div class="svc-title">${title}</div>${cap?`<span class="svc-cap">${cap}</span>`:''}${rows?`<div class="svc-rows">${rows}</div>`:''}</div><div class="svc-price">${fmt(sub)}</div></div>`;
 
-    let n=0, subtotal=0, html='', del='';
+    let n=0, subtotal=0, html='', del='', gProp=0, gTerc=0;
     state.serviceOrder.forEach(key=>{
       if(!state.services[key]) return;
       const d=computed[key]; if(!d) return;
-      n++; subtotal+=d.sub;
+      n++; subtotal+=d.sub; if(state.terceros[key]) gTerc+=d.sub; else gProp+=d.sub;
       html+=svc(d.code,d.title,d.sub, state.showDetail?d.rows:'', d.cap);
       (d.deliv||[]).forEach(t=> del+=`<div class="d-item"><span class="mk" aria-hidden="true">✓</span><span>${t}</span></div>`);
     });
@@ -970,6 +1011,12 @@
 
     const descAmt=Math.min(subtotal, Math.max(0, num('i-desc')));
     const baseAmt=subtotal-descAmt;
+    // ganancia directa: el descuento se asume a cargo de tu parte; ITBIS nunca es ingreso
+    const ganPropio=Math.max(0,gProp-descAmt), ganTerc=gTerc-Math.max(0,descAmt-gProp);
+    state.gan={propio:Math.round(ganPropio*100)/100, tercero:Math.round(ganTerc*100)/100, bruto:subtotal, descuento:descAmt};
+    const gb=$('gan-box');
+    if(gb){ const pct=baseAmt>0?Math.round(ganPropio/baseAmt*100):0;
+      gb.innerHTML=`<div class="gt">Ganas directamente</div><div class="gv"><span class="cur">RD$</span>${Math.round(ganPropio).toLocaleString('en-US')}</div><div class="gs">Terceros: RD$ ${Math.round(ganTerc).toLocaleString('en-US')}<br>Tu parte: ${pct}% del subtotal (sin ITBIS)</div>`; }
     const itbisAmt=state.itbis?baseAmt*0.18:0, grand=baseAmt+itbisAmt;
     state.grandTotal = grand; state.subtotalVal = subtotal;
     let tHTML='';
@@ -1039,7 +1086,8 @@
     state.serviceOrder.forEach((key,idx)=>{
       const on=!!state.services[key];
       const row=document.createElement('div'); row.className='ctl-row'; row.dataset.key=key;
-      row.innerHTML=reorderBtns()+`<button type="button" class="switch svc-sw ${on?'on':''}" role="switch" aria-checked="${on}"><span>${SVC_LABEL[key]}</span><span class="track"></span></button>`;
+      row.innerHTML=reorderBtns()+`<button type="button" class="switch svc-sw ${on?'on':''}" role="switch" aria-checked="${on}"><span>${SVC_LABEL[key]}</span><span class="track"></span></button><button type="button" class="ter-btn ${state.terceros[key]?'on':''}" title="El precio de este servicio es de otro profesional (no es ganancia tuya)" aria-pressed="${!!state.terceros[key]}">Tercero</button>`;
+      row.querySelector('.ter-btn').addEventListener('click',e=>{ state.terceros[key]=!state.terceros[key]; e.currentTarget.classList.toggle('on',state.terceros[key]); e.currentTarget.setAttribute('aria-pressed',!!state.terceros[key]); render(); });
       row.querySelector('.svc-sw').addEventListener('click',e=>{
         state.services[key]=!state.services[key]; setSwitch(e.currentTarget,state.services[key]);
         const ps=document.getElementById('sub-piscina'); if(key==='est'&&ps) ps.style.display=state.services[key]?'flex':'none';
@@ -1372,7 +1420,7 @@
     return { cliente:$('i-cliente').value, cliente_id:currentClienteId, proyecto:$('i-proyecto').value, ubic:$('i-ubic').value,
       niveles:state.niveles, metrajeMode:state.metrajeMode, areaUniforme:state.areaUniforme, areas:state.areas.slice(),
       piscina:state.piscina, itbis:state.itbis, showDetail:state.showDetail, cur:state.cur,
-      serviceOrder:state.serviceOrder.slice(), renderQty:state.renderQty, paisajeM2:state.paisajeM2, notas:state.notes, services:Object.assign({},state.services),
+      serviceOrder:state.serviceOrder.slice(), renderQty:state.renderQty, paisajeM2:state.paisajeM2, notas:state.notes, terceros:Object.assign({},state.terceros), ganancia:Object.assign({},state.gan), services:Object.assign({},state.services),
       process:state.process.map(p=>Object.assign({},p)), tarifas:rates(), fecha:$('doc-fecha').textContent,
       fiscal:state.fiscal, ncf:($('i-ncf')?$('i-ncf').value:''), rnc_cliente:($('i-rnc-cli')?$('i-rnc-cli').value:''), descuento:num('i-desc'), lang:docLang };
   }
@@ -1381,7 +1429,7 @@
     niveles:1, metrajeMode:'uniforme', areaUniforme:100, areas:[100],
     piscina:true, itbis:!!empresaData.itbis_default, showDetail:false, cur:(empresaData.moneda_default==='USD'?'USD':'RD'), fiscal:false, ncf:'', rnc_cliente:'', descuento:0, lang:'es',
     serviceOrder:['levarq','arq','levest','est','elec','san','interior','paisaje','render','visor3d','pap','tram'],
-    renderQty:1, paisajeM2:100, notas:'', services:{levarq:false,arq:true,levest:false,est:true,elec:true,san:true,interior:false,paisaje:false,pap:true,tram:false,render:false,visor3d:false},
+    renderQty:1, paisajeM2:100, notas:'', terceros:{est:true,elec:true}, services:{levarq:false,arq:true,levest:false,est:true,elec:true,san:true,interior:false,paisaje:false,pap:true,tram:false,render:false,visor3d:false},
     process:[ {title:'Levantamiento',desc:'Medición y registro del sitio',on:true},
       {title:'Anteproyecto',desc:'Propuesta de diseño a aprobar',on:true},
       {title:'Planos técnicos',desc:'Juego completo sellado',on:true},
@@ -1396,7 +1444,7 @@
     currentClienteId=s.cliente_id||null;
     state.niveles=s.niveles; state.metrajeMode=s.metrajeMode; state.areaUniforme=s.areaUniforme; state.areas=(s.areas||[]).slice();
     state.piscina=s.piscina; state.itbis=s.itbis; state.showDetail=s.showDetail; state.cur=s.cur;
-    state.serviceOrder=s.serviceOrder.slice(); state.renderQty=(s.renderQty!=null?s.renderQty:1); state.paisajeM2=(s.paisajeM2!=null?s.paisajeM2:100); state.notes=s.notas||''; $('i-notas').value=state.notes; state.services=Object.assign({},s.services); state.process=s.process.map(p=>Object.assign({},p));
+    state.serviceOrder=s.serviceOrder.slice(); state.renderQty=(s.renderQty!=null?s.renderQty:1); state.paisajeM2=(s.paisajeM2!=null?s.paisajeM2:100); state.notes=s.notas||''; $('i-notas').value=state.notes; state.terceros=Object.assign({},s.terceros); state.services=Object.assign({},s.services); state.process=s.process.map(p=>Object.assign({},p));
     $('i-area-uniforme').value=state.areaUniforme; $('lvl-count').textContent=state.niveles;
     setSwitch($('sw-itbis'),state.itbis); setSwitch($('sw-detail'),state.showDetail);
     document.querySelectorAll('#curSeg button').forEach(b=>{const on=b.dataset.cur===state.cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
@@ -1455,7 +1503,7 @@
     if(!sb){ cont.innerHTML='<div class="dash-empty">Sin conexión.</div>'; return; }
     try{
       const { data, error } = await sb.from('cotizaciones')
-        .select('id,numero,cliente_nombre,proyecto,estado,moneda,total,total_enviada,enviada_at,updated_at,created_at,creado_por,aceptada_at')
+        .select('id,numero,cliente_nombre,proyecto,estado,moneda,total,total_enviada,enviada_at,updated_at,created_at,creado_por,aceptada_at,ganancia:data->ganancia')
         .eq('tipo','planos').order('created_at',{ascending:false});
       if(error){ cont.innerHTML='<div class="dash-empty">Error: '+error.message+'</div>'; return; }
       dashData=data||[]; renderDashboard();
@@ -1495,6 +1543,9 @@
   const esUSD = q => (q.moneda||'').toUpperCase()==='USD';
   function sumaMoneda(arr){ let dop=0, usd=0; arr.forEach(q=>{ const t=Number(q.total||0); if(esUSD(q)) usd+=t; else dop+=t; }); return {dop,usd}; }
   const usdNota = m => m.usd>0 ? `<div class="kpi-d flat">+ US$ ${fmtRD(m.usd)}</div>` : '';
+  // ganancia directa (guardada en cada cotización al guardarla)
+  const hasGan=q=>q.ganancia && typeof q.ganancia==='object' && q.ganancia.propio!=null;
+  function ganSum(arr){ let propio=0, tercero=0, sin=0; arr.forEach(q=>{ if(hasGan(q)){ propio+=Number(q.ganancia.propio)||0; tercero+=Number(q.ganancia.tercero)||0; } else sin++; }); return {propio,tercero,sin}; }
   function renderResumen(){
     const rows=periodRows();
     const cot=sumaMoneda(rows), count=rows.length;
@@ -1513,16 +1564,78 @@
     else if(dashPeriod==='ano') delta=pctDelta(cot.dop, montoAno(now.getFullYear()-1));
     const dHTML = (delta? `<div class="kpi-d ${delta.cls}">${delta.txt}</div>`:'') + usdNota(cot);
     const card=(l,v,extra='')=>`<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${extra}</div>`;
+    const gs=ganSum(accMes);
     $('kpi-grid').innerHTML =
       card('Cotizado', `<span class="cur">RD$</span>${fmtRD(cot.dop)}`, dHTML)+
       card('Cotizaciones', count, '<div class="kpi-d flat">en el período</div>')+
       card('Pendiente', `<span class="cur">RD$</span>${fmtRD(pend.dop)}`, `<div class="kpi-d flat">${enviadaRows.length} en juego</div>`+usdNota(pend))+
       card('Aceptadas', accMes.length, `<div class="kpi-d flat">RD$ ${fmtRD(accMonto.dop)}</div>`+usdNota(accMonto))+
       card('Ticket prom.', ticket==null?'—':`<span class="cur">RD$</span>${fmtRD(ticket)}`, '<div class="kpi-d flat">por cotización</div>')+
-      card('Tasa de cierre', tasa==null?'—':tasa+'%', `<div class="kpi-d flat">${acc.length}/${sent} enviadas</div>`);
+      card('Tasa de cierre', tasa==null?'—':tasa+'%', `<div class="kpi-d flat">${acc.length}/${sent} enviadas</div>`)+
+      card('Mi ganancia', `<span class="cur">RD$</span>${fmtRD(gs.propio)}`, `<div class="kpi-d up">de ${accMes.length} aceptada(s)</div>`+(gs.sin?`<div class="kpi-d down">${gs.sin} sin desglose</div>`:''))+
+      card('De terceros', `<span class="cur">RD$</span>${fmtRD(gs.tercero)}`, '<div class="kpi-d flat">no es ganancia tuya</div>');
     renderAlerta();
     renderChart();
   }
+  /* ---- ESTADO DE CUENTA ---- */
+  const escH=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function periodoLabel(){
+    const now=new Date(), mes=d=>d.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
+    if(dashPeriod==='mes') return mes(now);
+    if(dashPeriod==='mespasado') return mes(new Date(now.getFullYear(),now.getMonth()-1,1));
+    if(dashPeriod==='ano') return 'Año '+now.getFullYear();
+    return 'Todo el historial';
+  }
+  function estadoRows(){
+    return dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod))
+      .sort((a,b)=>new Date(a.aceptada_at||a.created_at)-new Date(b.aceptada_at||b.created_at))
+      .map(q=>{ const g=hasGan(q)?q.ganancia:null, d=new Date(q.aceptada_at||q.created_at);
+        const propio=g?Number(g.propio)||0:null, terc=g?Number(g.tercero)||0:null;
+        return {fecha:d.toLocaleDateString('es-DO',{day:'2-digit',month:'2-digit',year:'numeric'}), numero:q.numero||'', cliente:q.cliente_nombre||'', proyecto:q.proyecto||'',
+          facturado:g?propio+terc:null, tercero:terc, propio:propio, pct:g&&(propio+terc)>0?Math.round(propio/(propio+terc)*100):null}; });
+  }
+  function abrirEstado(){
+    const rows=estadoRows(), ok=rows.filter(r=>r.propio!=null);
+    const T={fact:ok.reduce((s,r)=>s+r.facturado,0), terc:ok.reduce((s,r)=>s+r.tercero,0), prop:ok.reduce((s,r)=>s+r.propio,0)};
+    const sin=rows.length-ok.length, n=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
+    const body=rows.length? rows.map(r=>`<tr><td>${r.fecha}</td><td>${escH(r.numero)}</td><td>${escH(r.cliente)}</td><td>${escH(r.proyecto)}</td><td class="n">${n(r.facturado)}</td><td class="n">${n(r.tercero)}</td><td class="n"><b>${n(r.propio)}</b></td><td class="n">${r.pct==null?'—':r.pct+'%'}</td></tr>`).join('')
+      : `<tr><td colspan="8" style="text-align:center;padding:26px;color:#6f6a5b;font-style:italic">No hay cotizaciones aceptadas en este período.</td></tr>`;
+    $('est-doc').innerHTML=`
+      <div class="est-head"><div class="wm"><span class="g">Laios</span> Group</div><div class="ttl"><b>Estado de cuenta</b>Ganancia directa · ${escH(periodoLabel())}<br>Emitido ${new Date().toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'})}</div></div>
+      <div class="est-kpis"><div><div class="l">Aceptado (sin ITBIS)</div><div class="v">RD$ ${n(T.fact)}</div></div><div><div class="l">De terceros</div><div class="v">RD$ ${n(T.terc)}</div></div><div><div class="l">Mi ganancia directa</div><div class="v gold">RD$ ${n(T.prop)}</div></div></div>
+      <table class="est-t"><thead><tr><th>Aceptada</th><th>N.º</th><th>Cliente</th><th>Proyecto</th><th class="n">Aceptado</th><th class="n">Terceros</th><th class="n">Mi ganancia</th><th class="n">%</th></tr></thead><tbody>${body}
+      ${rows.length?`<tr class="tot"><td colspan="4">TOTAL · ${rows.length} cotización(es)</td><td class="n">${n(T.fact)}</td><td class="n">${n(T.terc)}</td><td class="n">${n(T.prop)}</td><td class="n">${T.fact>0?Math.round(T.prop/T.fact*100)+'%':'—'}</td></tr>`:''}</tbody></table>
+      <div class="est-note">Montos en RD$, antes de ITBIS, con descuentos aplicados a tu parte. “Terceros” es el valor de los servicios ejecutados por otro profesional (estructural, eléctrico, etc.), que no constituye ganancia directa de Laios.${sin?`<br><b>${sin} cotización(es) sin desglose</b> (guardadas antes de esta función): ábrelas y guárdalas una vez para incluirlas.`:''}</div>`;
+    $('est-modal').classList.add('show'); $('est-modal').scrollTop=0;
+    $('est-modal')._data={rows:ok,T,label:periodoLabel()};
+  }
+  function nombreEstado(ext){ return ('Estado de cuenta Laios - '+periodoLabel()+'.'+ext).replace(/[^A-Za-z0-9ÁÉÍÓÚáéíóúñÑ .\-_]/g,''); }
+  async function estadoPDF(){
+    const el=$('est-doc'); toast('Generando PDF…', true);
+    try{ await html2pdf().set({margin:8,filename:nombreEstado('pdf'),image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from(el).save(); }
+    catch(e){ console.error(e); toast('No se pudo generar el PDF', false); }
+  }
+  function cargarXLSX(){ return window.XLSX?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload=res; sc.onerror=()=>rej(new Error('xlsx')); document.head.appendChild(sc); }); }
+  async function estadoExcel(){
+    const d=$('est-modal')._data; if(!d) return;
+    try{
+      await cargarXLSX();
+      const aoa=[['Laios Group · Estado de cuenta (ganancia directa)'],['Período', d.label],['Montos en RD$, antes de ITBIS'],[],
+        ['Aceptada','N.º','Cliente','Proyecto','Aceptado','Terceros','Mi ganancia','% mío']];
+      d.rows.forEach(r=>aoa.push([r.fecha,r.numero,r.cliente,r.proyecto,r.facturado,r.tercero,r.propio,r.pct==null?null:r.pct/100]));
+      const first=6, last=aoa.length;
+      aoa.push(['TOTAL','','','',{f:`SUM(E${first}:E${last})`},{f:`SUM(F${first}:F${last})`},{f:`SUM(G${first}:G${last})`},{f:`IF(E${last+1}>0,G${last+1}/E${last+1},0)`}]);
+      const ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols']=[{wch:12},{wch:16},{wch:28},{wch:30},{wch:14},{wch:14},{wch:14},{wch:8}];
+      for(let r=first-1;r<aoa.length;r++){ ['E','F','G'].forEach(c=>{ const cell=ws[c+(r+1)]; if(cell) cell.z='#,##0'; }); const pc=ws['H'+(r+1)]; if(pc) pc.z='0%'; }
+      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Estado de cuenta');
+      XLSX.writeFile(wb,nombreEstado('xlsx'));
+    }catch(e){ console.error(e); toast('No se pudo generar el Excel', false); }
+  }
+  $('btn-estado').addEventListener('click',abrirEstado);
+  $('est-close').addEventListener('click',()=>$('est-modal').classList.remove('show'));
+  $('est-pdf').addEventListener('click',estadoPDF);
+  $('est-xls').addEventListener('click',estadoExcel);
   function renderAlerta(){
     const rows=periodRows();
     const vencidas = rows.filter(q=>q.estado==='vencida').length;
