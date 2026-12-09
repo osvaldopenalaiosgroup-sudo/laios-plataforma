@@ -166,6 +166,12 @@
   .d-item{display:flex;align-items:baseline;gap:10px;font-size:12.5px;color:var(--ink);}
   .d-item .mk{color:var(--gold-ink);font-weight:700;font-size:12px;flex:none;}
   /* nota: tinte de fondo + borde completo, sin franja lateral */
+  /* notas del documento (entre servicios y total) */
+  .doc-notes{margin-top:22px;}
+  .doc-notes .nt{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-2);margin-bottom:6px;}
+  .doc-notes .deliv-note{margin-top:0;max-width:none;white-space:pre-wrap;font-size:11.5px;color:var(--ink);}
+  .field textarea{width:100%;min-height:84px;resize:vertical;background:rgba(255,255,255,.06);border:1px solid rgba(193,187,170,.28);color:#fff;font-family:'Archivo';font-size:13px;line-height:1.45;padding:9px 11px;border-radius:5px;outline:none;transition:border-color .16s var(--ease),background .16s var(--ease);}
+  .field textarea:focus{border-color:var(--gold);background:rgba(255,255,255,.1);}
   .deliv-note{font-size:10.5px;color:var(--gray);line-height:1.55;margin-top:14px;max-width:6in;background:rgba(221,161,27,.07);border:1px solid rgba(221,161,27,.22);border-radius:10px;padding:11px 14px;text-wrap:pretty;}
 
   .closing{font-family:'Archivo';font-weight:600;font-size:15px;color:var(--ink);margin:26px 0 0;max-width:5.4in;text-wrap:balance;}
@@ -553,6 +559,12 @@
 
     <hr>
 
+    <div class="sec-label">Notas del documento</div>
+    <div class="field"><textarea id="i-notas" placeholder="Ej.: El precio no incluye mobiliario. El enlace 3D estará activo por 12 meses..."></textarea></div>
+    <div class="hint">Aparecen en el PDF entre los servicios y el total. Si lo dejas vacío, no se muestra nada.</div>
+
+    <hr>
+
     <div class="sec-label">Opciones</div>
     <button type="button" class="switch" id="sw-itbis" role="switch" aria-checked="false"><span>Aplicar ITBIS (18%)</span><span class="track"></span></button>
     <button type="button" class="switch" id="sw-detail" role="switch" aria-checked="false"><span>Ver desglose (interno)</span><span class="track"></span></button>
@@ -583,6 +595,12 @@
         <label for="r-san">Sanitario /m²</label><input type="number" id="r-san" value="50">
         <label for="r-pap">Papelería (fijo)</label><input type="number" id="r-pap" value="10000">
         <label for="r-tram">Tramitación (fijo)</label><input type="number" id="r-tram" value="25000">
+        <div class="gsep"></div>
+        <label for="r-interior">Diseño interiores /m²</label><input type="number" id="r-interior" value="250">
+        <label for="r-min-int">Mínimo interiores</label><input type="number" id="r-min-int" value="15000">
+        <label for="r-paisaje">Paisajismo /m²</label><input type="number" id="r-paisaje" value="150">
+        <label for="r-min-pai">Mínimo paisajismo</label><input type="number" id="r-min-pai" value="10000">
+        <label for="r-visor">Visor 3D online (PA)</label><input type="number" id="r-visor" value="15000">
         <div class="gsep"></div>
         <label for="r-levarq">Levant. arq. (fijo)</label><input type="number" id="r-levarq" value="15000">
         <label for="r-levest">Levant. estruct. (fijo)</label><input type="number" id="r-levest" value="12000">
@@ -657,6 +675,7 @@
 
         <div class="sec-h"><span class="st" id="sh-servicios">Servicios</span><span class="sm" id="svc-count">—</span></div>
         <section id="lines"></section>
+        <div id="doc-notes" class="doc-notes" style="display:none"></div>
 
         <div id="total-block"></div>
         </div><!-- /page1 -->
@@ -723,8 +742,9 @@
   const state = {
     niveles:1, metrajeMode:'uniforme', areaUniforme:100, areas:[100],
     piscina:true, itbis:false, showDetail:false, cur:'RD', fiscal:false,
-    serviceOrder:['levarq','arq','levest','est','elec','san','render','pap','tram'],
-    renderQty:1, services:{levarq:false,arq:true,levest:false,est:true,elec:true,san:true,pap:true,tram:false,render:false},
+    serviceOrder:['levarq','arq','levest','est','elec','san','interior','paisaje','render','visor3d','pap','tram'],
+    renderQty:1, paisajeM2:100, notes:'',
+    services:{levarq:false,arq:true,levest:false,est:true,elec:true,san:true,interior:false,paisaje:false,pap:true,tram:false,render:false,visor3d:false},
     process:[
       {title:'Levantamiento', desc:'Medición y registro del sitio', on:true},
       {title:'Anteproyecto', desc:'Propuesta de diseño a aprobar', on:true},
@@ -739,28 +759,28 @@
       lblNo:'N.º', lblFecha:'Fecha', lblValida:'Válida', valida:'15 días', cliente:'Cliente', proyecto:'Proyecto',
       propuesta:'Propuesta de servicios profesionales', rncCedula:'RNC / Cédula: ', niveles:'niveles', m2tot:'m² totales',
       hServicios:'Servicios', hEntregables:'Entregables', smTodo:'Todo incluido', hProceso:'Proceso', hCondiciones:'Condiciones', smPagoAlcance:'Pago · Alcance',
-      partida:'partida', partidas:'partidas', etapa:'etapa', etapas:'etapas',
+      partida:'partida', partidas:'partidas', notas:'Notas', capPA:'Partida alzada (PA)', etapa:'etapa', etapas:'etapas',
       subtotal:'Subtotal', descuento:'Descuento', itbis:'ITBIS (18%)', total:'Total', totalTag:'Inversión en diseño y planos técnicos',
       ctPago:'Forma de pago', pay1:'Anticipo para iniciar', pay2:'Anteproyecto aprobado', pay3:'Entrega de planos sellados',
       ctAlcance:'Alcance y exclusiones', cbAlcanceTram:'<strong>Tramitación:</strong> cubre solo la gestión del proceso. No incluye impuestos ni tasas oficiales, que se liquidan ante las instituciones durante el trámite.', cbAlcanceBase:'<strong>No incluye:</strong> estudios de suelo, levantamiento topográfico, ni permisos ante instituciones distintas al Ayuntamiento, salvo acuerdo aparte.',
       ctNormativa:'Normativa', cbNormativa:'Cada plano se entrega conforme a la normativa vigente <strong>(R-021 / MOPC)</strong>, listo para tramitar permisos sin retrabajos. Todo lo anterior está incluido en el total; no se factura ningún cargo por separado.',
       ctValidez:'Validez', cbValidez:'Esta propuesta es válida por <strong>15 días</strong> desde la fecha de emisión.',
       closing:'Aprobada esta propuesta, iniciamos de inmediato con el levantamiento y el anteproyecto.', aprobado:'Aprobado por · Cliente', fechaAccept:'Fecha',
-      svc:{levarq:'Levantamiento arquitectónico',arq:'Diseño y planos arquitectónicos',levest:'Levantamiento estructural',est:'Diseño y planos estructurales',elec:'Diseño y planos eléctricos',san:'Diseño y planos sanitarios',render:'Renders 3D',pap:'Papelería y entregables',tram:'Tramitación de permisos'},
-      deliv:{levarq:['Levantamiento arquitectónico del estado actual'],arq:['Diseño arquitectónico y juego de planos'],levest:['Levantamiento estructural del estado actual'],est:['Planos estructurales sellados'],elec:['Planos eléctricos'],san:['Planos sanitarios y pluviales'],render:['Renders 3D del proyecto'],pap:['Memoria y documentación técnica','Set impreso + archivos PDF/DWG'],tram:['Gestión de permisos ante Ayuntamiento']} },
+      svc:{levarq:'Levantamiento arquitectónico',arq:'Diseño y planos arquitectónicos',levest:'Levantamiento estructural',est:'Diseño y planos estructurales',elec:'Diseño y planos eléctricos',san:'Diseño y planos sanitarios',interior:'Diseño de interiores',paisaje:'Diseño paisajístico',visor3d:'Visor 3D interactivo en línea',render:'Renders 3D',pap:'Papelería y entregables',tram:'Tramitación de permisos'},
+      deliv:{levarq:['Levantamiento arquitectónico del estado actual'],arq:['Diseño arquitectónico y juego de planos'],levest:['Levantamiento estructural del estado actual'],est:['Planos estructurales sellados'],elec:['Planos eléctricos'],san:['Planos sanitarios y pluviales'],interior:['Diseño de interiores: distribución, acabados y mobiliario'],paisaje:['Diseño paisajístico y planos de áreas exteriores'],visor3d:['Enlace a visor 3D interactivo (rotación y recorrido)'],render:['Renders 3D del proyecto'],pap:['Memoria y documentación técnica','Set impreso + archivos PDF/DWG'],tram:['Gestión de permisos ante Ayuntamiento']} },
     en:{ cotizacion:'Quotation', factura:'Invoice', dptCot:'Technical design & drawings', dptFac:'Tax credit invoice',
       lblNo:'No.', lblFecha:'Date', lblValida:'Valid', valida:'15 days', cliente:'Client', proyecto:'Project',
       propuesta:'Professional services proposal', rncCedula:'Tax ID: ', niveles:'levels', m2tot:'m² total',
       hServicios:'Services', hEntregables:'Deliverables', smTodo:'All included', hProceso:'Process', hCondiciones:'Conditions', smPagoAlcance:'Payment · Scope',
-      partida:'item', partidas:'items', etapa:'stage', etapas:'stages',
+      partida:'item', partidas:'items', notas:'Notes', capPA:'Lump sum', etapa:'stage', etapas:'stages',
       subtotal:'Subtotal', descuento:'Discount', itbis:'VAT (18%)', total:'Total', totalTag:'Investment in design & technical drawings',
       ctPago:'Payment terms', pay1:'Down payment to start', pay2:'Preliminary design approved', pay3:'Delivery of stamped drawings',
       ctAlcance:'Scope & exclusions', cbAlcanceTram:'<strong>Permitting:</strong> covers only the management of the process. Does not include official taxes or fees, which are paid to the authorities during processing.', cbAlcanceBase:'<strong>Not included:</strong> soil studies, topographic survey, or permits before institutions other than the City Hall, unless otherwise agreed.',
       ctNormativa:'Code compliance', cbNormativa:'Each drawing is delivered in compliance with current regulations <strong>(R-021 / MOPC)</strong>, ready for permit processing without rework. All of the above is included in the total; no separate charge is billed.',
       ctValidez:'Validity', cbValidez:'This proposal is valid for <strong>15 days</strong> from the date of issue.',
       closing:'Once this proposal is approved, we begin immediately with the survey and preliminary design.', aprobado:'Approved by · Client', fechaAccept:'Date',
-      svc:{levarq:'Architectural survey',arq:'Architectural design & drawings',levest:'Structural survey',est:'Structural design & drawings',elec:'Electrical design & drawings',san:'Plumbing design & drawings',render:'3D renders',pap:'Documentation & deliverables',tram:'Permit processing'},
-      deliv:{levarq:['Architectural survey of current state'],arq:['Architectural design and drawing set'],levest:['Structural survey of current state'],est:['Stamped structural drawings'],elec:['Electrical drawings'],san:['Plumbing & storm drainage drawings'],render:['3D renders of the project'],pap:['Technical report & documentation','Printed set + PDF/DWG files'],tram:['Permit processing before City Hall']} }
+      svc:{levarq:'Architectural survey',arq:'Architectural design & drawings',levest:'Structural survey',est:'Structural design & drawings',elec:'Electrical design & drawings',san:'Plumbing design & drawings',interior:'Interior design',paisaje:'Landscape design',visor3d:'Interactive online 3D viewer',render:'3D renders',pap:'Documentation & deliverables',tram:'Permit processing'},
+      deliv:{levarq:['Architectural survey of current state'],arq:['Architectural design and drawing set'],levest:['Structural survey of current state'],est:['Stamped structural drawings'],elec:['Electrical drawings'],san:['Plumbing & storm drainage drawings'],interior:['Interior design: layout, finishes and furniture'],paisaje:['Landscape design and exterior area drawings'],visor3d:['Link to interactive 3D viewer (rotate and explore)'],render:['3D renders of the project'],pap:['Technical report & documentation','Printed set + PDF/DWG files'],tram:['Permit processing before City Hall']} }
   };
   const T = ()=> DOC_T[docLang];
   const DEFAULT_PROC = {
@@ -801,7 +821,8 @@
     return { base:num('r-base'), f2:num('r-f2')/100, f3:num('r-f3')/100,
       est:num('r-est'), estfix:num('r-estfix'), pool:num('r-pool'),
       elec:num('r-elec'), san:num('r-san'), pap:num('r-pap'), tram:num('r-tram'),
-      levarq:num('r-levarq'), levest:num('r-levest'), minES:num('r-min-es'), minEst:num('r-min-est'), render:num('r-render'), rate:num('r-rate') };
+      levarq:num('r-levarq'), levest:num('r-levest'), minES:num('r-min-es'), minEst:num('r-min-est'), render:num('r-render'), rate:num('r-rate'),
+      interior:num('r-interior'), minInt:num('r-min-int'), paisaje:num('r-paisaje'), minPai:num('r-min-pai'), visor:num('r-visor') };
   }
   const tierRate=(lvl,r)=> lvl===1?r.base : lvl===2?r.base*r.f2 : r.base*r.f3;
   const getArea=i=> state.metrajeMode==='uniforme'?state.areaUniforme:(state.areas[i]||0);
@@ -894,6 +915,13 @@
     const rIncl=state.services.arq?1:0, rCobr=Math.max(0, rQty-rIncl);
     const renderSub=rCobr*r.render;
     const renderRows=`<div class="rl"><span>${rQty} render(s) × ${ppm(r.render,r)}${rIncl?' · 1 incluido con diseño':''}</span><b>${fmt(renderSub)}</b></div>`;
+    const intSub=Math.max(totalM2*r.interior, r.minInt||0);
+    const intRows=`<div class="rl"><span>${totalM2.toLocaleString('en-US')} m² × ${ppm(r.interior,r)}</span><b>${fmt(totalM2*r.interior)}</b></div>`+(intSub>totalM2*r.interior?`<div class="rl"><span>Mínimo aplicado</span><b>${fmt(intSub)}</b></div>`:'');
+    const paiM2=Math.max(0,Number(state.paisajeM2)||0);
+    const paiSub=Math.max(paiM2*r.paisaje, r.minPai||0);
+    const paiRows=`<div class="rl"><span>${paiM2.toLocaleString('en-US')} m² exteriores × ${ppm(r.paisaje,r)}</span><b>${fmt(paiM2*r.paisaje)}</b></div>`+(paiSub>paiM2*r.paisaje?`<div class="rl"><span>Mínimo aplicado</span><b>${fmt(paiSub)}</b></div>`:'');
+    const visorSub=r.visor;
+    const visorRows=`<div class="rl"><span>Modelo 3D interactivo en línea · partida alzada</span><b>${fmt(visorSub)}</b></div>`;
     const papRows=`<div class="rl"><span>Documentación, impresión y archivos finales</span><b>${fmt(papSub)}</b></div>`;
     const tramRows=`<div class="rl"><span>Gestión de permisos ante Ayuntamiento e instituciones</span><b>${fmt(tramSub)}</b></div>`;
 
@@ -910,6 +938,9 @@
         deliv:_t.deliv.levest},
       est:{code:'EST', title:_t.svc.est, sub:estSub, rows:estRows,
         deliv:_t.deliv.est},
+      interior:{code:'INT', title:_t.svc.interior, sub:intSub, rows:intRows, deliv:_t.deliv.interior},
+      paisaje:{code:'PAI', title:_t.svc.paisaje, sub:paiSub, rows:paiRows, deliv:_t.deliv.paisaje},
+      visor3d:{code:'3D', title:_t.svc.visor3d, sub:visorSub, rows:visorRows, deliv:_t.deliv.visor3d, cap:_t.capPA},
       render:{code:'RND', title:_t.svc.render, sub:renderSub, rows:renderRows, deliv:_t.deliv.render},
       elec:{code:'ELE', title:_t.svc.elec, sub:elecSub, rows:elecRows,
         deliv:_t.deliv.elec},
@@ -932,6 +963,8 @@
       (d.deliv||[]).forEach(t=> del+=`<div class="d-item"><span class="mk" aria-hidden="true">✓</span><span>${t}</span></div>`);
     });
     $('lines').innerHTML = n? html : `<div class="empty">Selecciona al menos un servicio en el panel.</div>`;
+    const nb=$('doc-notes'), nt=(state.notes||'').trim();
+    if(nt){ nb.style.display='block'; nb.innerHTML=`<div class="nt">${T().notas}</div><div class="deliv-note">${nt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`; } else { nb.style.display='none'; nb.innerHTML=''; }
     $('svc-count').textContent = n? `${n} ${n===1?T().partida:T().partidas}` : '—';
     $('entregables').innerHTML = del || `<div class="empty" style="grid-column:1/-1">—</div>`;
 
@@ -962,9 +995,10 @@
   // metraje mode
   $('metMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.metrajeMode=b.dataset.m;[...e.currentTarget.children].forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on?'true':'false');});const uni=state.metrajeMode==='uniforme';$('met-uniforme').style.display=uni?'block':'none';$('met-nivel').style.display=uni?'none':'block';if(!uni){for(let i=0;i<state.niveles;i++)if(state.areas[i]===undefined)state.areas[i]=state.areaUniforme;buildLevelInputs();}render();});
   $('i-area-uniforme').addEventListener('input',e=>{state.areaUniforme=parseFloat(e.target.value)||0;render();});
+  $('i-notas').addEventListener('input',e=>{state.notes=e.target.value;render();});
 
   // ---- servicios y proceso: listas reordenables ----
-  const SVC_LABEL={levarq:'Levantamiento arquitectónico', arq:'Arquitectónico', levest:'Levantamiento estructural', est:'Estructural', elec:'Eléctrico', san:'Sanitario', render:'Renders 3D', pap:'Papelería y entregables', tram:'Tramitación de permisos'};
+  const SVC_LABEL={levarq:'Levantamiento arquitectónico', arq:'Arquitectónico', levest:'Levantamiento estructural', est:'Estructural', elec:'Eléctrico', san:'Sanitario', interior:'Diseño de interiores', paisaje:'Paisajismo', visor3d:'Visor 3D online (PA)', render:'Renders 3D', pap:'Papelería y entregables', tram:'Tramitación de permisos'};
   function move(arr,i,dir){ const j=i+dir; if(j<0||j>=arr.length) return false; const t=arr[i]; arr[i]=arr[j]; arr[j]=t; return true; }
   function reorderBtns(){ return `<div class="grip" title="Arrastra para reordenar" aria-hidden="true">⠿</div>`; }
 
@@ -1010,6 +1044,8 @@
         state.services[key]=!state.services[key]; setSwitch(e.currentTarget,state.services[key]);
         const ps=document.getElementById('sub-piscina'); if(key==='est'&&ps) ps.style.display=state.services[key]?'flex':'none';
         const rs=document.getElementById('sub-render'); if(key==='render'&&rs) rs.style.display=state.services[key]?'flex':'none';
+        const pa=document.getElementById('sub-paisaje'); if(key==='paisaje'&&pa) pa.style.display=state.services[key]?'flex':'none';
+        const vs=document.getElementById('sub-visor'); if(key==='visor3d'&&vs) vs.style.display=state.services[key]?'flex':'none';
         render();
       });
       list.appendChild(row);
@@ -1018,6 +1054,18 @@
         po.innerHTML=`<span id="piscina-label">¿Incluye piscina?</span><button type="button" class="mini-switch ${state.piscina?'on':''}" id="sw-piscina" role="switch" aria-checked="${state.piscina}" aria-labelledby="piscina-label"><span class="mini-track"></span></button>`;
         po.querySelector('#sw-piscina').addEventListener('click',e=>{ state.piscina=!state.piscina; setSwitch(e.currentTarget,state.piscina); render(); });
         list.appendChild(po);
+      }
+      if(key==='paisaje'){
+        const pa=document.createElement('div'); pa.className='sub-opt'; pa.id='sub-paisaje'; pa.style.display=on?'flex':'none';
+        pa.innerHTML=`<span>m² de áreas exteriores</span><input type="number" min="0" id="in-paisaje-m2" value="${state.paisajeM2}" style="width:84px;text-align:center;border:1px solid var(--line-2);border-radius:8px;padding:6px">`;
+        pa.querySelector('#in-paisaje-m2').addEventListener('input',e=>{ state.paisajeM2=e.target.value; render(); });
+        list.appendChild(pa);
+      }
+      if(key==='visor3d'){
+        const vs=document.createElement('div'); vs.className='sub-opt'; vs.id='sub-visor'; vs.style.display=on?'flex':'none';
+        vs.innerHTML=`<span>Precio PA (${state.cur==='USD'?'RD$':'RD$'})</span><input type="number" min="0" id="in-visor-pa" value="${$('r-visor').value}" style="width:96px;text-align:center;border:1px solid var(--line-2);border-radius:8px;padding:6px">`;
+        vs.querySelector('#in-visor-pa').addEventListener('input',e=>{ $('r-visor').value=e.target.value; render(); });
+        list.appendChild(vs);
       }
       if(key==='render'){
         const ro=document.createElement('div'); ro.className='sub-opt'; ro.id='sub-render'; ro.style.display=on?'flex':'none';
@@ -1261,7 +1309,7 @@
   async function logout(){ if(sb) await sb.auth.signOut(); currentQuoteId=null; showLogin(); }
 
   /* ---- TARIFAS BASE (nube) ---- */
-  const RATE_MAP={base:'r-base',f2:'r-f2',f3:'r-f3',est:'r-est',estfix:'r-estfix',pool:'r-pool',elec:'r-elec',san:'r-san',pap:'r-pap',tram:'r-tram',levarq:'r-levarq',levest:'r-levest',minES:'r-min-es',minEst:'r-min-est',render:'r-render',rate:'r-rate'};
+  const RATE_MAP={base:'r-base',f2:'r-f2',f3:'r-f3',est:'r-est',estfix:'r-estfix',pool:'r-pool',elec:'r-elec',san:'r-san',pap:'r-pap',tram:'r-tram',levarq:'r-levarq',levest:'r-levest',minES:'r-min-es',minEst:'r-min-est',render:'r-render',rate:'r-rate',interior:'r-interior',minInt:'r-min-int',paisaje:'r-paisaje',minPai:'r-min-pai',visor:'r-visor'};
   function aplicarTarifas(t){ if(!t) return; Object.keys(RATE_MAP).forEach(k=>{ if(t[k]!==undefined && $(RATE_MAP[k])){ let v=t[k]; if(k==='f2'||k==='f3'){ v=v*100; if(v<1) return; } $(RATE_MAP[k]).value=v; } }); render(); }
   async function cargarTarifasBase(){
     if(!sb) return;
@@ -1324,7 +1372,7 @@
     return { cliente:$('i-cliente').value, cliente_id:currentClienteId, proyecto:$('i-proyecto').value, ubic:$('i-ubic').value,
       niveles:state.niveles, metrajeMode:state.metrajeMode, areaUniforme:state.areaUniforme, areas:state.areas.slice(),
       piscina:state.piscina, itbis:state.itbis, showDetail:state.showDetail, cur:state.cur,
-      serviceOrder:state.serviceOrder.slice(), renderQty:state.renderQty, services:Object.assign({},state.services),
+      serviceOrder:state.serviceOrder.slice(), renderQty:state.renderQty, paisajeM2:state.paisajeM2, notas:state.notes, services:Object.assign({},state.services),
       process:state.process.map(p=>Object.assign({},p)), tarifas:rates(), fecha:$('doc-fecha').textContent,
       fiscal:state.fiscal, ncf:($('i-ncf')?$('i-ncf').value:''), rnc_cliente:($('i-rnc-cli')?$('i-rnc-cli').value:''), descuento:num('i-desc'), lang:docLang };
   }
@@ -1332,8 +1380,8 @@
     cliente:'', cliente_id:null, proyecto:'', ubic:'',
     niveles:1, metrajeMode:'uniforme', areaUniforme:100, areas:[100],
     piscina:true, itbis:!!empresaData.itbis_default, showDetail:false, cur:(empresaData.moneda_default==='USD'?'USD':'RD'), fiscal:false, ncf:'', rnc_cliente:'', descuento:0, lang:'es',
-    serviceOrder:['levarq','arq','levest','est','elec','san','render','pap','tram'],
-    renderQty:1, services:{levarq:false,arq:true,levest:false,est:true,elec:true,san:true,pap:true,tram:false,render:false},
+    serviceOrder:['levarq','arq','levest','est','elec','san','interior','paisaje','render','visor3d','pap','tram'],
+    renderQty:1, paisajeM2:100, notas:'', services:{levarq:false,arq:true,levest:false,est:true,elec:true,san:true,interior:false,paisaje:false,pap:true,tram:false,render:false,visor3d:false},
     process:[ {title:'Levantamiento',desc:'Medición y registro del sitio',on:true},
       {title:'Anteproyecto',desc:'Propuesta de diseño a aprobar',on:true},
       {title:'Planos técnicos',desc:'Juego completo sellado',on:true},
@@ -1342,11 +1390,13 @@
     const d=DEFAULT_SNAP(); s=Object.assign({}, d, s||{});
     ['serviceOrder','process','areas'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=d[k]; });
     if(!s.services||typeof s.services!=='object') s.services=d.services;
+    // cotizaciones guardadas antes de los servicios nuevos: agregarlos al final del orden
+    d.serviceOrder.forEach(k=>{ if(!s.serviceOrder.includes(k)) s.serviceOrder.push(k); });
     $('i-cliente').value=s.cliente||''; $('i-proyecto').value=s.proyecto||''; $('i-ubic').value=s.ubic||'';
     currentClienteId=s.cliente_id||null;
     state.niveles=s.niveles; state.metrajeMode=s.metrajeMode; state.areaUniforme=s.areaUniforme; state.areas=(s.areas||[]).slice();
     state.piscina=s.piscina; state.itbis=s.itbis; state.showDetail=s.showDetail; state.cur=s.cur;
-    state.serviceOrder=s.serviceOrder.slice(); state.renderQty=(s.renderQty!=null?s.renderQty:1); state.services=Object.assign({},s.services); state.process=s.process.map(p=>Object.assign({},p));
+    state.serviceOrder=s.serviceOrder.slice(); state.renderQty=(s.renderQty!=null?s.renderQty:1); state.paisajeM2=(s.paisajeM2!=null?s.paisajeM2:100); state.notes=s.notas||''; $('i-notas').value=state.notes; state.services=Object.assign({},s.services); state.process=s.process.map(p=>Object.assign({},p));
     $('i-area-uniforme').value=state.areaUniforme; $('lvl-count').textContent=state.niveles;
     setSwitch($('sw-itbis'),state.itbis); setSwitch($('sw-detail'),state.showDetail);
     document.querySelectorAll('#curSeg button').forEach(b=>{const on=b.dataset.cur===state.cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
