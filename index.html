@@ -99,12 +99,12 @@
   .badge{font-family:'IBM Plex Mono';font-size:8px;font-weight:600;text-transform:uppercase;padding:3px 7px;border-radius:99px;flex-shrink:0;}
   .badge.planos{background:#e7eef0;color:var(--teal);} .badge.remod{background:#fbf0d6;color:#8a6a12;} .badge.general{background:#e3efe6;color:#2f6a45;}
   .est{font-family:'IBM Plex Mono';font-size:8px;font-weight:600;text-transform:uppercase;padding:2px 6px;border-radius:99px;}
-  .est.borrador{background:#eeeae0;color:#8f897a;} .est.enviada{background:#fbf0d6;color:#8a6a12;} .est.aceptada{background:#e6f0e6;color:var(--ok);} .est.vencida{background:#f3e0e0;color:#9a3b3b;}
+  .est.borrador{background:#eeeae0;color:#8f897a;} .est.enviada{background:#fbf0d6;color:#8a6a12;} .est.aceptada{background:#e6f0e6;color:var(--ok);} .est.vencida{background:#f3e0e0;color:#9a3b3b;} .est.rechazada{background:#ece3f0;color:#5e356e;}
   .rrow .m .s{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
   .est3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
   .estc{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:10px 8px;}
   .estc .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle;}
-  .estc.aceptada .dot{background:var(--ok);} .estc.enviada .dot{background:var(--gold);} .estc.vencida .dot{background:#9a3b3b;}
+  .estc.aceptada .dot{background:var(--ok);} .estc.enviada .dot{background:var(--gold);} .estc.vencida .dot{background:#9a3b3b;} .estc.rechazada .dot{background:#5e356e;}
   .estc .l{font-family:'IBM Plex Mono';font-size:7.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--gray-2);}
   .estc .v{font-family:'Anton';font-size:15px;margin-top:2px;}
   .estc .c{font-family:'IBM Plex Mono';font-size:8.5px;color:var(--gray-2);}
@@ -400,6 +400,7 @@
   #v-dash .dsh .estado-sel.b-enviada{background:rgba(19,47,51,.12);color:var(--teal);border-color:transparent;}
   #v-dash .dsh .estado-sel.b-aceptada{background:rgba(46,125,50,.18);color:#2e7d32;border-color:transparent;}
   #v-dash .dsh .estado-sel.b-vencida{background:rgba(176,0,0,.14);color:#b00020;border-color:transparent;}
+  #v-dash .dsh .estado-sel.b-rechazada{background:rgba(94,53,110,.16);color:#5e356e;border-color:transparent;}
   #v-dash .dsh .estado-sel.b-borrador{background:#e6e2d7;color:#6b6657;border-color:transparent;}
   #v-dash .dsh .venc{font-family:'IBM Plex Mono';font-size:8.5px;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:5px;margin-left:4px;white-space:nowrap;}
   #v-dash .dsh .venc.over{background:rgba(176,0,32,.14);color:#b00020;}
@@ -756,7 +757,7 @@
       '<div class="dash-alert" id="dash-alert" style="display:none"></div><div class="kpi-grid" id="kpi-grid"></div>'+
       '<div class="cb"><div class="cb-head"><span>Cotizado por mes</span><span class="cb-sub">últimos 12 meses · toca un mes para verlo</span></div><div id="bar-chart" class="bars"></div></div>'+
       '<div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-est" id="btn-recalc" style="display:none"></button><button class="btn-est" id="btn-respaldo">Respaldo</button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>'+
-      '<div class="dash-sum" id="dash-sum"></div><div class="dash-filters" id="dash-filters"><button class="active" data-f="todas">Todas</button><button data-f="borrador">Borrador</button><button data-f="enviada">Enviada</button><button data-f="aceptada">Aceptada</button><button data-f="vencida">Vencida</button></div><div id="dash-list"></div></div>';
+      '<div class="dash-sum" id="dash-sum"></div><div class="dash-filters" id="dash-filters"><button class="active" data-f="todas">Todas</button><button data-f="borrador">Borrador</button><button data-f="enviada">Enviada</button><button data-f="aceptada">Aceptada</button><button data-f="vencida">Vencida</button><button data-f="rechazada">Rechazada</button></div><div id="dash-list"></div></div>';
     let built=false;
     function build(){ $('v-dash').innerHTML=HTML; built=true; wire(); }
   function buildMonthSel(){
@@ -827,7 +828,7 @@
     const acc=rows.filter(q=>q.estado==='aceptada');
     const accMes=dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod));
     const accMonto=sumaMoneda(accMes);
-    const sent=rows.filter(q=>['enviada','aceptada','vencida'].includes(q.estado)).length;
+    const sent=rows.filter(q=>['enviada','aceptada','vencida','rechazada'].includes(q.estado)).length;
     const tasa= sent? Math.round(acc.length/sent*100):null;
     const dopRows=rows.filter(q=>!esUSD(q));
     const ticket = dopRows.length? Math.round(cot.dop/dopRows.length) : null;
@@ -939,7 +940,7 @@
   }
   function diasDesde(q){ if(!q.created_at) return null; return Math.floor((Date.now()-new Date(q.created_at).getTime())/86400000); }
   function vencInfo(q){ if(q.estado!=='enviada') return null; const dd=diasDesde(q); if(dd==null) return null; const left=15-dd; if(left<0) return {cls:'over',txt:'vencida'}; if(left<=3) return {cls:'soon',txt:left===0?'vence hoy':'vence en '+left+'d'}; return null; }
-  const ESTADOS=['borrador','enviada','aceptada','vencida'];
+  const ESTADOS=['borrador','enviada','aceptada','vencida','rechazada'];
   const NOMBRES = {
     'v.oxvald@gmail.com':'Osvaldo',
     'laracepp@gmail.com':'Laura'
@@ -1162,7 +1163,7 @@
 
   // ================= COTIZAR =================
   function renderCotizar(){
-    const F=[['todas','Todas'],['enviada','Pendientes'],['aceptada','Aceptadas'],['vencida','Vencidas'],['borrador','Borradores']];
+    const F=[['todas','Todas'],['enviada','Pendientes'],['aceptada','Aceptadas'],['vencida','Vencidas'],['rechazada','Rechazadas'],['borrador','Borradores']];
     let lista=allQuotes;
     if(cotFiltro!=='todas') lista=allQuotes.filter(r=>(r.estado||'borrador')===cotFiltro);
     const recientes=lista.slice(0,30).map(r=>quoteRow(r,true)).join('') || '<div class="empty">Sin cotizaciones en este filtro.</div>';
@@ -1228,7 +1229,7 @@
     function render(){
       const cliOpts='<option value="">— Selecciona cliente —</option>'+clientes.map(c=>'<option value="'+c.id+'" '+(c.id===cur.cliente_id?'selected':'')+'>'+esc(c.nombre)+'</option>').join('');
       const meta='<div class="ed-meta"><label>Cliente</label><select id="g-cli">'+cliOpts+'</select><label>Proyecto / lugar</label><input id="g-proy" value="'+esc(cur.proyecto)+'" placeholder="Ej. Edificios 07, 08 y 09"></div>';
-      const ESTS=[['borrador','Borrador'],['enviada','Enviada'],['aceptada','Aceptada'],['vencida','Vencida']];
+      const ESTS=[['borrador','Borrador'],['enviada','Enviada'],['aceptada','Aceptada'],['vencida','Vencida'],['rechazada','Rechazada']];
       const estadoHTML='<div class="opt-card"><div class="opt-h">Estado de la cotización</div><div class="seg seg4">'+ESTS.map(x=>'<button class="'+(cur.estado===x[0]?'active':'')+'" data-est="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
       const bloq=cur.bloques.map((b,i)=>{
         const modes='<div class="it-mode"><button class="'+(b.modo!=='pa'?'active':'')+'" data-gmode="mult:'+i+'">× precio</button><button class="'+(b.modo==='pa'?'active':'')+'" data-gmode="pa:'+i+'">PA</button></div>';
@@ -1374,7 +1375,7 @@
       const h=cur.hon;
       const honHTML='<div class="opt-card"><div class="opt-h">Honorario profesional</div><div class="seg"><button class="'+(h.tipo==='pct'?'active':'')+'" data-hon="pct">Porcentaje</button><button class="'+(h.tipo==='pa'?'active':'')+'" data-hon="pa">Monto (PA)</button></div><div class="opt-row"><div class="opt-in">'+(h.tipo==='pct'?'<input inputmode="decimal" value="'+h.pct+'" data-k="honpct"><span class="u">% sobre costos</span>':'<span class="u">RD$</span><input inputmode="decimal" value="'+(h.monto||'')+'" data-k="honmonto" style="width:120px">')+'</div><div class="opt-amt">'+fmt(honMonto())+'</div></div></div>';
       const itbisHTML='<div class="opt-card"><div class="opt-h">Impuestos</div><div class="opt-row"><label class="switch"><input type="checkbox" id="chk-itbis" '+(cur.itbis?'checked':'')+'> Aplicar ITBIS (18%)</label><div class="opt-amt">'+fmt(itbisMonto())+'</div></div></div>';
-      const ESTS=[['borrador','Borrador'],['enviada','Enviada'],['aceptada','Aceptada'],['vencida','Vencida']];
+      const ESTS=[['borrador','Borrador'],['enviada','Enviada'],['aceptada','Aceptada'],['vencida','Vencida'],['rechazada','Rechazada']];
       const estadoHTML='<div class="opt-card"><div class="opt-h">Estado de la cotización</div><div class="seg seg4">'+ESTS.map(x=>'<button class="'+(cur.estado===x[0]?'active':'')+'" data-est="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
       $$('rm-editor').innerHTML=meta+estadoHTML+espHTML+'<button class="add-esp" id="rm-add-esp"><span class="g">+</span> Agregar espacio</button>'+honHTML+itbisHTML;
       $$('rm-title').textContent = cur.numero ? ('Remodelación · '+cur.numero) : 'Nueva remodelación';
