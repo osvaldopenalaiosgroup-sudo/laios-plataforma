@@ -345,6 +345,78 @@
   table.est-t .n{text-align:right;font-family:'IBM Plex Mono';white-space:nowrap;}
   table.est-t tr.tot td{border-top:1.5px solid var(--ink);border-bottom:none;font-weight:700;padding-top:10px;}
   .est-note{margin-top:14px;font-size:10px;color:var(--gray);line-height:1.55;}
+  #v-dash .dsh .dash-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  #v-dash .dsh .period-row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  #v-dash .dsh .period-row .period-seg{margin-bottom:0;}
+  #v-dash .dsh .month-sel{font-family:'IBM Plex Mono';font-size:11px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:9px 14px;cursor:pointer;outline:none;}
+  #v-dash .dsh .month-sel.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  #v-dash .dsh .dash-sum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:2px 0 12px;font-family:'IBM Plex Mono';font-size:11px;color:var(--gray);}
+  #v-dash .dsh .dash-sum b{color:var(--ink);font-weight:600;}#v-dash .dsh .dash-sum .gan{color:#2e7d32;}
+  #v-dash .dsh .bar-col{cursor:pointer;}
+  #v-dash .dsh .bar.sel{background:var(--gold);}
+  #v-dash .dsh td.gan-c{font-family:'IBM Plex Mono';font-weight:600;font-size:12px;color:#2e7d32;white-space:nowrap;text-align:right;}
+  #v-dash .dsh .table-wrap{overflow-x:auto;}
+  #v-dash .dsh td.gan-c small{color:var(--gray-2);font-weight:400;}
+  #v-dash .dsh .period-seg{display:inline-flex;background:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:3px;margin-bottom:14px;flex-wrap:wrap;}
+  #v-dash .dsh .period-seg button{font-family:'IBM Plex Mono';font-size:11px;font-weight:600;border:none;background:transparent;color:var(--ink);padding:7px 13px;border-radius:999px;cursor:pointer;}
+  #v-dash .dsh .period-seg button.active{background:var(--ink);color:var(--paper);}
+  #v-dash .dsh .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  #v-dash .dsh .dash-alert{display:flex;align-items:center;gap:8px;background:#fdf1e3;border:1px solid #e8c48a;color:#7a4b12;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-family:'IBM Plex Mono';font-size:12px;line-height:1.4;cursor:pointer;}
+  #v-dash .dsh .dash-alert b{font-weight:600;}
+  #v-dash .dsh .kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 14px;}
+  #v-dash .dsh .kpi-l{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-2);}
+  #v-dash .dsh .kpi-v{font-family:'Anton';font-size:24px;color:var(--ink);margin-top:6px;letter-spacing:.01em;line-height:1;font-variant-numeric:tabular-nums;}
+  #v-dash .dsh .kpi-v .cur{font-family:'IBM Plex Mono';font-size:11px;color:#a87400;font-weight:600;margin-right:3px;vertical-align:top;}
+  #v-dash .dsh .kpi-d{font-family:'IBM Plex Mono';font-size:10px;margin-top:6px;font-variant-numeric:tabular-nums;}
+  #v-dash .dsh .kpi-d.up{color:#2e7d32;}#v-dash .dsh .kpi-d.down{color:#b00020;}#v-dash .dsh .kpi-d.flat{color:var(--gray-2);}
+  #v-dash .dsh .cb{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;margin-bottom:18px;}
+  #v-dash .dsh .cb-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  #v-dash .dsh .cb-head span:first-child{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);}
+  #v-dash .dsh .cb-sub{font-family:'IBM Plex Mono';font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--gray-2);}
+  #v-dash .dsh .bars{display:flex;align-items:flex-end;gap:8px;height:140px;}
+  #v-dash .dsh .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;}
+  #v-dash .dsh .bar-val{font-family:'IBM Plex Mono';font-size:8.5px;color:var(--gray-2);opacity:0;transition:opacity .15s;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  #v-dash .dsh .bar-col:hover .bar-val{opacity:1;}
+  #v-dash .dsh .bar{width:100%;max-width:42px;background:var(--teal);border-radius:5px 5px 0 0;min-height:2px;transition:filter .15s;}
+  #v-dash .dsh .bar-col:hover .bar{filter:brightness(1.3);}
+  #v-dash .dsh .bar.cur{background:var(--gold);}
+  #v-dash .dsh .bar-lbl{font-family:'IBM Plex Mono';font-size:9px;color:var(--gray);text-transform:uppercase;}
+  #v-dash .dsh .sec-h2{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin:4px 0 12px;padding-bottom:6px;border-bottom:1.5px solid var(--ink);}
+  #v-dash .dsh .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper);}
+  #v-dash .dsh table.dt{width:100%;border-collapse:collapse;font-size:12px;min-width:480px;}
+  #v-dash .dsh table.dt th{font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-2);text-align:left;padding:11px 12px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--line-2);user-select:none;}
+  #v-dash .dsh table.dt th.num{text-align:right;}
+  #v-dash .dsh table.dt th .ar{color:#a87400;margin-left:2px;}
+  #v-dash .dsh table.dt td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink);white-space:nowrap;}
+  #v-dash .dsh table.dt tbody tr:last-child td{border-bottom:none;}
+  #v-dash .dsh table.dt td.num{text-align:right;font-family:'IBM Plex Mono';font-variant-numeric:tabular-nums;}
+  #v-dash .dsh table.dt tr.dt-row{cursor:pointer;}
+  #v-dash .dsh table.dt tr.dt-row:hover td{background:rgba(221,161,27,.08);}
+  #v-dash .dsh table.dt .dt-num{font-family:'IBM Plex Mono';font-weight:600;font-size:11px;}
+  #v-dash .dsh .sec-h2-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  #v-dash .dsh .btn-venc{font-family:'IBM Plex Mono';font-size:10px;font-weight:600;text-transform:none;letter-spacing:0;background:rgba(176,0,32,.12);color:#b00020;border:1px solid rgba(176,0,32,.3);border-radius:999px;padding:6px 12px;cursor:pointer;}
+  #v-dash .dsh .btn-venc:hover{background:rgba(176,0,32,.2);}
+  #v-dash .dsh .estado-sel{font-family:'IBM Plex Mono';font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line-2);border-radius:999px;padding:4px 8px;cursor:pointer;background:#fff;color:var(--ink);}
+  #v-dash .dsh .estado-sel.b-enviada{background:rgba(19,47,51,.12);color:var(--teal);border-color:transparent;}
+  #v-dash .dsh .estado-sel.b-aceptada{background:rgba(46,125,50,.18);color:#2e7d32;border-color:transparent;}
+  #v-dash .dsh .estado-sel.b-vencida{background:rgba(176,0,0,.14);color:#b00020;border-color:transparent;}
+  #v-dash .dsh .estado-sel.b-borrador{background:#e6e2d7;color:#6b6657;border-color:transparent;}
+  #v-dash .dsh .venc{font-family:'IBM Plex Mono';font-size:8.5px;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:5px;margin-left:4px;white-space:nowrap;}
+  #v-dash .dsh .venc.over{background:rgba(176,0,32,.14);color:#b00020;}
+  #v-dash .dsh .venc.soon{background:rgba(221,161,27,.2);color:#9a6b00;}
+  #v-dash .dsh .venc.info{background:rgba(19,47,51,.1);color:var(--ink);}
+  #v-dash .dsh table.dt tr.overdue td{background:rgba(176,0,32,.04);}
+  #v-dash .dsh .dash-filters button{font-family:'IBM Plex Mono';font-size:11px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;}
+  #v-dash .dsh .dash-filters button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  #v-dash .dsh .dash-empty{text-align:center;color:#6b6657;font-size:13px;padding:40px 0;font-style:italic;}
+  #v-dash .dsh .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  #v-dash .dsh .kpi{display:block;}
+  #v-dash .dsh .bars{display:flex;align-items:flex-end;gap:8px;height:140px;}
+  #v-dash .dsh .bar{flex:none;}
+  #v-dash .dsh .btn-est{font-family:'IBM Plex Mono';font-size:10px;font-weight:600;background:var(--teal);color:#fff;border:none;border-radius:999px;padding:6px 12px;cursor:pointer;}
+  #v-dash .dsh .sec-h2-row .btn-est{margin-left:auto;} #v-dash .dsh .sec-h2-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  #v-dash .dsh .sec-h2{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 12px;padding-bottom:6px;border-bottom:1.5px solid var(--ink);}
+  @media(max-width:600px){ #v-dash .dsh .kpi-grid{grid-template-columns:repeat(2,1fr);} #v-dash .dsh table.dt .hidem{display:none;} }
 </style>
 </head>
 <body>
@@ -592,7 +664,7 @@
     try{
       const [cl,qc,emp]=await Promise.all([
         sb.from('clientes').select('id,nombre,contacto,rnc').order('nombre'),
-        sb.from('cotizaciones').select('id,tipo,numero,cliente_id,cliente_nombre,proyecto,estado,moneda,total,created_at,aceptada_at,ganancia:data->ganancia').order('created_at',{ascending:false}),
+        sb.from('cotizaciones').select('id,tipo,numero,cliente_id,cliente_nombre,proyecto,estado,moneda,total,created_at,aceptada_at,creado_por,ganancia:data->ganancia').order('created_at',{ascending:false}),
         sb.from('empresa').select('*').eq('id',1).single()
       ]);
       clientes=cl.data||[];
@@ -657,96 +729,281 @@
     const card=(cls,lbl,o)=>'<div class="estc '+cls+'"><div class="l"><span class="dot"></span>'+lbl+'</div><div class="v">'+fmtShort(o.m)+'</div><div class="c">'+o.n+' cotización(es)</div></div>';
     return '<div class="est3">'+card('aceptada','Aceptadas',ac)+card('enviada','Pendientes',en)+card('vencida','Vencidas',ve)+'</div>';
   }
-  const accDate=q=>q.aceptada_at||q.created_at;
-  const hasGan=q=>q.ganancia&&typeof q.ganancia==='object'&&q.ganancia.propio!=null;
-  const ML=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  function periodoLabel(){
-    const now=new Date(), mes=d=>ML[d.getMonth()]+' '+d.getFullYear();
-    if(dashPeriod==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return mes(new Date(y,m-1,1)); }
-    if(dashPeriod==='mes') return mes(now);
-    if(dashPeriod==='ano') return 'Año '+now.getFullYear();
-    if(dashPeriod==='semana') return 'Últimos 7 días';
-    return 'Todo el historial';
-  }
-  function accRows(){ return allQuotes.filter(r=>r.tipo==='planos'&&r.estado==='aceptada'&&inPeriod(accDate(r),dashPeriod)).sort((a,b)=>new Date(accDate(a))-new Date(accDate(b))); }
-  function monthSel(){
+  // ================= DASHBOARD (mismo del módulo de planos, ahora aquí) =================
+  const _rootToast=toast;
+  const Dash=(function(){
+    const toast=(m,ok)=>_rootToast(m, ok===false);
+    let dashData=[], dashPeriod='mes', dashMonth='', dashFilter='todas', dashSort={col:'created_at',dir:'desc'};
+    const HTML='<div class="h1-row"><div class="h1">Dashboard</div></div>'+
+      '<div class="dsh"><div class="period-row"><div class="period-seg" id="period-seg"><button data-p="mes" class="active">Este mes</button><button data-p="mespasado">Mes pasado</button><button data-p="ano">Este año</button><button data-p="todo">Todo</button></div><select id="month-sel" class="month-sel" aria-label="Elegir mes"></select></div>'+
+      '<div class="dash-alert" id="dash-alert" style="display:none"></div><div class="kpi-grid" id="kpi-grid"></div>'+
+      '<div class="cb"><div class="cb-head"><span>Cotizado por mes</span><span class="cb-sub">últimos 12 meses · toca un mes para verlo</span></div><div id="bar-chart" class="bars"></div></div>'+
+      '<div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-est" id="btn-recalc" style="display:none"></button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>'+
+      '<div class="dash-sum" id="dash-sum"></div><div class="dash-filters" id="dash-filters"><button class="active" data-f="todas">Todas</button><button data-f="borrador">Borrador</button><button data-f="enviada">Enviada</button><button data-f="aceptada">Aceptada</button><button data-f="vencida">Vencida</button></div><div id="dash-list"></div></div>';
+    let built=false;
+    function build(){ $('v-dash').innerHTML=HTML; built=true; wire(); }
+  function buildMonthSel(){
+    const sel=$('month-sel'); if(!sel) return;
+    const ML=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
     const now=new Date(); let min=new Date(now.getFullYear(),now.getMonth(),1);
-    allQuotes.forEach(q=>[q.created_at,q.aceptada_at].forEach(x=>{ const d=x?new Date(x):null; if(d&&d<min) min=new Date(d.getFullYear(),d.getMonth(),1); }));
-    let o='<option value="">Elegir otro mes…</option>', y=now.getFullYear(), m=now.getMonth(), n=0;
-    while((y>min.getFullYear()||(y===min.getFullYear()&&m>=min.getMonth()))&&n<48){ const v=y+'-'+String(m+1).padStart(2,'0'); o+='<option value="'+v+'"'+(dashPeriod==='sel'&&dashMonth===v?' selected':'')+'>'+ML[m]+' '+y+'</option>'; m--; if(m<0){m=11;y--;} n++; }
-    return '<div class="mes-row"><select id="mes-sel" class="'+(dashPeriod==='sel'?'on':'')+'">'+o+'</select></div>';
+    dashData.forEach(q=>{ const d=q.created_at?new Date(q.created_at):null; if(d&&d<min) min=new Date(d.getFullYear(),d.getMonth(),1); });
+    let opts='<option value="">Elegir mes…</option>', y=now.getFullYear(), m=now.getMonth(), n=0;
+    while((y>min.getFullYear()||(y===min.getFullYear()&&m>=min.getMonth())) && n<48){
+      const v=y+'-'+String(m+1).padStart(2,'0'); opts+=`<option value="${v}">${ML[m]} ${y}</option>`; m--; if(m<0){m=11;y--;} n++;
+    }
+    sel.innerHTML=opts; const on=dashPeriod==='sel'&&dashMonth; sel.value=on?dashMonth:''; sel.classList.toggle('active',!!on);
   }
-  function ganCards(){
-    const acc=accRows(); let pro=0,ter=0,sin=0;
-    acc.forEach(q=>{ if(hasGan(q)){ pro+=Number(q.ganancia.propio)||0; ter+=Number(q.ganancia.tercero)||0; } else sin++; });
-    const card=(lbl,v,c)=>'<div class="kpi"><div class="l">'+lbl+'</div><div class="v">'+fmtShort(v)+'</div><div class="c">'+c+'</div></div>';
-    const fch=q=>new Date(accDate(q)).toLocaleDateString('es-DO',{day:'2-digit',month:'short'});
-    const list=acc.length? acc.map(q=>{ const g=hasGan(q);
-      return '<div class="gan-row"><div class="a"><b>'+esc(q.cliente_nombre||'—')+'</b><span>'+esc(q.numero||'')+' · aceptada '+fch(q)+'</span></div><div class="m">'+(g?'<b>'+fmtShort(q.ganancia.propio)+'</b>terceros '+fmtShort(q.ganancia.tercero):'<b style="color:#9a3b3b">—</b>sin desglose')+'</div></div>'; }).join('')
-      : '<div class="empty">No hay cotizaciones de planos aceptadas en este período.</div>';
-    return '<div class="gan-h"><div class="sec-h">Mi ganancia · '+esc(periodoLabel())+'</div><button class="btn-g" data-estado="1">Estado de cuenta</button></div>'+
-      '<div class="kpi2">'+card('Mi ganancia (planos)',pro,acc.length+' aceptada(s)')+card('De terceros',ter,'no es ganancia tuya')+'</div>'+
-      (sin?'<div class="gan-sin">'+sin+' sin desglose (guardadas antes de esta función). <a href="#" data-recalc="1" style="color:var(--teal);font-weight:600">Calcularlas ahora</a></div>':'')+list;
+  function renderResumenMes(){
+    const el=$('dash-sum'); if(!el) return;
+    const rows=periodRows(), cot=sumaMoneda(rows);
+    const acc=dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod)), gs=ganSum(acc);
+    el.innerHTML=`<span><b>${rows.length}</b> cotización(es) hechas · <b>RD$ ${fmtRD(cot.dop)}</b>${cot.usd>0?' + US$ '+fmtRD(cot.usd):''}</span><span><b>${acc.length}</b> aceptada(s) en el período · ganancia directa <b class="gan">RD$ ${fmtRD(gs.propio)}</b>${gs.sin?` <small>(${gs.sin} sin desglose)</small>`:''}</span>`;
+  }
+  function pendGan(){ return dashData.filter(q=>q.tipo==='planos'&&!hasGan(q)); }
+  function updRecalcBtn(){ const b=$('btn-recalc'); if(!b) return; const n=pendGan().length; b.style.display=n?'':'none'; b.textContent='Calcular ganancia de '+n+' guardada(s)'; }
+  function renderDashboard(){ buildMonthSel(); renderResumen(); renderResumenMes(); renderDashTable(); updRecalcBtn(); }
+  function inPeriod(q,p){
+    if(p==='todo') return true;
+    const d=q.created_at?new Date(q.created_at):null; if(!d) return false;
+    const now=new Date();
+    if(p==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return d.getFullYear()===y&&d.getMonth()===m-1; }
+    if(p==='mes') return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+    if(p==='mespasado'){ const m=new Date(now.getFullYear(),now.getMonth()-1,1); return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth(); }
+    if(p==='ano') return d.getFullYear()===now.getFullYear();
+    return true;
+  }
+  const periodRows=()=>dashData.filter(q=>inPeriod(q,dashPeriod));
+  function inPeriodAceptada(q,p){
+    if(p==='todo') return true;
+    const ad=q.aceptada_at||q.created_at, d=ad?new Date(ad):null; if(!d) return false;
+    const now=new Date();
+    if(p==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return d.getFullYear()===y&&d.getMonth()===m-1; }
+    if(p==='mes') return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+    if(p==='mespasado'){ const m=new Date(now.getFullYear(),now.getMonth()-1,1); return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth(); }
+    if(p==='ano') return d.getFullYear()===now.getFullYear();
+    return true;
+  }
+  const sumTot=arr=>arr.reduce((s,q)=>s+Number(q.total||0),0);
+  const fmtRD=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+  const montoMes=(y,m)=>sumaMoneda(dashData.filter(q=>{const d=q.created_at?new Date(q.created_at):null;return d&&d.getFullYear()===y&&d.getMonth()===m;})).dop;
+  const montoAno=y=>sumaMoneda(dashData.filter(q=>{const d=q.created_at?new Date(q.created_at):null;return d&&d.getFullYear()===y;})).dop;
+  function pctDelta(cur,prev){
+    if(!prev) return cur>0?{cls:'up',txt:'▲ nuevo'}:{cls:'flat',txt:'—'};
+    const p=Math.round((cur-prev)/prev*100);
+    if(p>0) return {cls:'up',txt:'▲ '+p+'% vs anterior'};
+    if(p<0) return {cls:'down',txt:'▼ '+Math.abs(p)+'% vs anterior'};
+    return {cls:'flat',txt:'= igual'};
+  }
+  const esUSD = q => (q.moneda||'').toUpperCase()==='USD';
+  function sumaMoneda(arr){ let dop=0, usd=0; arr.forEach(q=>{ const t=Number(q.total||0); if(esUSD(q)) usd+=t; else dop+=t; }); return {dop,usd}; }
+  const usdNota = m => m.usd>0 ? `<div class="kpi-d flat">+ US$ ${fmtRD(m.usd)}</div>` : '';
+  // ganancia directa (guardada en cada cotización al guardarla)
+  const hasGan=q=>q.ganancia && typeof q.ganancia==='object' && q.ganancia.propio!=null;
+  function ganSum(arr){ let propio=0, tercero=0, sin=0; arr.forEach(q=>{ if(q.tipo!=='planos') return; if(hasGan(q)){ propio+=Number(q.ganancia.propio)||0; tercero+=Number(q.ganancia.tercero)||0; } else sin++; }); return {propio,tercero,sin}; }
+  function renderResumen(){
+    const rows=periodRows();
+    const cot=sumaMoneda(rows), count=rows.length;
+    const enviadaRows=rows.filter(q=>q.estado==='enviada');
+    const pend=sumaMoneda(enviadaRows);
+    const acc=rows.filter(q=>q.estado==='aceptada');
+    const accMes=dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod));
+    const accMonto=sumaMoneda(accMes);
+    const sent=rows.filter(q=>['enviada','aceptada','vencida'].includes(q.estado)).length;
+    const tasa= sent? Math.round(acc.length/sent*100):null;
+    const dopRows=rows.filter(q=>!esUSD(q));
+    const ticket = dopRows.length? Math.round(cot.dop/dopRows.length) : null;
+    const now=new Date(); let delta=null;
+    if(dashPeriod==='mes') delta=pctDelta(cot.dop, montoMes(now.getFullYear(), now.getMonth()-1<0?now.getMonth()+11:now.getMonth()-1));
+    else if(dashPeriod==='mespasado'){ const b=new Date(now.getFullYear(),now.getMonth()-1,1), pv=new Date(b.getFullYear(),b.getMonth()-1,1); delta=pctDelta(cot.dop, montoMes(pv.getFullYear(),pv.getMonth())); }
+    else if(dashPeriod==='ano') delta=pctDelta(cot.dop, montoAno(now.getFullYear()-1));
+    else if(dashPeriod==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number), pv=new Date(y,m-2,1); delta=pctDelta(cot.dop, montoMes(pv.getFullYear(),pv.getMonth())); }
+    const dHTML = (delta? `<div class="kpi-d ${delta.cls}">${delta.txt}</div>`:'') + usdNota(cot);
+    const card=(l,v,extra='')=>`<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${extra}</div>`;
+    const gs=ganSum(accMes);
+    $('kpi-grid').innerHTML =
+      card('Cotizado', `<span class="cur">RD$</span>${fmtRD(cot.dop)}`, dHTML)+
+      card('Cotizaciones', count, '<div class="kpi-d flat">en el período</div>')+
+      card('Pendiente', `<span class="cur">RD$</span>${fmtRD(pend.dop)}`, `<div class="kpi-d flat">${enviadaRows.length} en juego</div>`+usdNota(pend))+
+      card('Aceptadas', accMes.length, `<div class="kpi-d flat">RD$ ${fmtRD(accMonto.dop)}</div>`+usdNota(accMonto))+
+      card('Ticket prom.', ticket==null?'—':`<span class="cur">RD$</span>${fmtRD(ticket)}`, '<div class="kpi-d flat">por cotización</div>')+
+      card('Tasa de cierre', tasa==null?'—':tasa+'%', `<div class="kpi-d flat">${acc.length}/${sent} enviadas</div>`)+
+      card('Mi ganancia', `<span class="cur">RD$</span>${fmtRD(gs.propio)}`, `<div class="kpi-d up">de ${accMes.length} aceptada(s)</div>`+(gs.sin?`<div class="kpi-d down">${gs.sin} sin desglose</div>`:''))+
+      card('De terceros', `<span class="cur">RD$</span>${fmtRD(gs.tercero)}`, '<div class="kpi-d flat">no es ganancia tuya</div>');
+    renderAlerta();
+    renderChart();
   }
   /* ---- ESTADO DE CUENTA ---- */
   const escH=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  function abrirEstado(){
-    const n=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
-    const rows=accRows().map(q=>{ const g=hasGan(q)?q.ganancia:null, pr=g?Number(g.propio)||0:null, te=g?Number(g.tercero)||0:null;
-      return {fecha:new Date(accDate(q)).toLocaleDateString('es-DO',{day:'2-digit',month:'2-digit',year:'numeric'}),numero:q.numero||'',cliente:q.cliente_nombre||'',proyecto:q.proyecto||'',facturado:g?pr+te:null,tercero:te,propio:pr,pct:g&&(pr+te)>0?Math.round(pr/(pr+te)*100):null}; });
-    const ok=rows.filter(r=>r.propio!=null), sin=rows.length-ok.length;
-    const T={fact:ok.reduce((a,r)=>a+r.facturado,0),terc:ok.reduce((a,r)=>a+r.tercero,0),prop:ok.reduce((a,r)=>a+r.propio,0)};
-    const body=rows.length?rows.map(r=>'<tr><td>'+r.fecha+'</td><td>'+escH(r.numero)+'</td><td>'+escH(r.cliente)+'</td><td>'+escH(r.proyecto)+'</td><td class="n">'+n(r.facturado)+'</td><td class="n">'+n(r.tercero)+'</td><td class="n"><b>'+n(r.propio)+'</b></td><td class="n">'+(r.pct==null?'—':r.pct+'%')+'</td></tr>').join(''):'<tr><td colspan="8" style="text-align:center;padding:26px;color:#6f6a5b;font-style:italic">No hay cotizaciones aceptadas en este período.</td></tr>';
-    $('est-doc').innerHTML='<div class="est-head"><div class="wm"><span class="g">Laios</span> Group</div><div class="ttl"><b>Estado de cuenta</b>Ganancia directa · '+escH(periodoLabel())+'<br>Emitido '+new Date().toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'})+'</div></div>'+
-      '<div class="est-kpis"><div><div class="l">Aceptado (sin ITBIS)</div><div class="v">RD$ '+n(T.fact)+'</div></div><div><div class="l">De terceros</div><div class="v">RD$ '+n(T.terc)+'</div></div><div><div class="l">Mi ganancia directa</div><div class="v gold">RD$ '+n(T.prop)+'</div></div></div>'+
-      '<table class="est-t"><thead><tr><th>Aceptada</th><th>N.º</th><th>Cliente</th><th>Proyecto</th><th class="n">Aceptado</th><th class="n">Terceros</th><th class="n">Mi ganancia</th><th class="n">%</th></tr></thead><tbody>'+body+
-      (rows.length?'<tr class="tot"><td colspan="4">TOTAL · '+rows.length+' cotización(es)</td><td class="n">'+n(T.fact)+'</td><td class="n">'+n(T.terc)+'</td><td class="n">'+n(T.prop)+'</td><td class="n">'+(T.fact>0?Math.round(T.prop/T.fact*100)+'%':'—')+'</td></tr>':'')+'</tbody></table>'+
-      '<div class="est-note">Montos en RD$, antes de ITBIS, con descuentos aplicados a tu parte. “Terceros” es el valor de los servicios ejecutados por otro profesional (estructural, eléctrico, etc.), que no es ganancia directa de Laios.'+(sin?'<br><b>'+sin+' cotización(es) sin desglose</b> no están incluidas en los totales.':'')+'</div>';
-    $('est-modal')._data={rows:ok,label:periodoLabel()}; $('est-modal').classList.add('show'); $('est-modal').scrollTop=0;
+  function periodoLabel(){
+    const now=new Date(), mes=d=>d.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
+    if(dashPeriod==='mes') return mes(now);
+    if(dashPeriod==='mespasado') return mes(new Date(now.getFullYear(),now.getMonth()-1,1));
+    if(dashPeriod==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return mes(new Date(y,m-1,1)); }
+    if(dashPeriod==='ano') return 'Año '+now.getFullYear();
+    return 'Todo el historial';
   }
-  const nombreEstado=ext=>('Estado de cuenta Laios - '+periodoLabel()+'.'+ext).replace(/[^A-Za-z0-9ÁÉÍÓÚáéíóúñÑ .\-_]/g,'');
-  async function estadoPDF(){ toast('Generando PDF…'); try{ await html2pdf().set({margin:8,filename:nombreEstado('pdf'),image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from($('est-doc')).save(); }catch(e){ console.error(e); toast('No se pudo generar el PDF',true); } }
+  function estadoRows(){
+    return dashData.filter(q=>q.tipo==='planos' && q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod))
+      .sort((a,b)=>new Date(a.aceptada_at||a.created_at)-new Date(b.aceptada_at||b.created_at))
+      .map(q=>{ const g=hasGan(q)?q.ganancia:null, d=new Date(q.aceptada_at||q.created_at);
+        const propio=g?Number(g.propio)||0:null, terc=g?Number(g.tercero)||0:null;
+        return {fecha:d.toLocaleDateString('es-DO',{day:'2-digit',month:'2-digit',year:'numeric'}), numero:q.numero||'', cliente:q.cliente_nombre||'', proyecto:q.proyecto||'',
+          facturado:g?propio+terc:null, tercero:terc, propio:propio, pct:g&&(propio+terc)>0?Math.round(propio/(propio+terc)*100):null}; });
+  }
+  function abrirEstado(){
+    const rows=estadoRows(), ok=rows.filter(r=>r.propio!=null);
+    const T={fact:ok.reduce((s,r)=>s+r.facturado,0), terc:ok.reduce((s,r)=>s+r.tercero,0), prop:ok.reduce((s,r)=>s+r.propio,0)};
+    const sin=rows.length-ok.length, n=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
+    const body=rows.length? rows.map(r=>`<tr><td>${r.fecha}</td><td>${escH(r.numero)}</td><td>${escH(r.cliente)}</td><td>${escH(r.proyecto)}</td><td class="n">${n(r.facturado)}</td><td class="n">${n(r.tercero)}</td><td class="n"><b>${n(r.propio)}</b></td><td class="n">${r.pct==null?'—':r.pct+'%'}</td></tr>`).join('')
+      : `<tr><td colspan="8" style="text-align:center;padding:26px;color:#6f6a5b;font-style:italic">No hay cotizaciones aceptadas en este período.</td></tr>`;
+    $('est-doc').innerHTML=`
+      <div class="est-head"><div class="wm"><span class="g">Laios</span> Group</div><div class="ttl"><b>Estado de cuenta</b>Ganancia directa · ${escH(periodoLabel())}<br>Emitido ${new Date().toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'})}</div></div>
+      <div class="est-kpis"><div><div class="l">Aceptado (sin ITBIS)</div><div class="v">RD$ ${n(T.fact)}</div></div><div><div class="l">De terceros</div><div class="v">RD$ ${n(T.terc)}</div></div><div><div class="l">Mi ganancia directa</div><div class="v gold">RD$ ${n(T.prop)}</div></div></div>
+      <table class="est-t"><thead><tr><th>Aceptada</th><th>N.º</th><th>Cliente</th><th>Proyecto</th><th class="n">Aceptado</th><th class="n">Terceros</th><th class="n">Mi ganancia</th><th class="n">%</th></tr></thead><tbody>${body}
+      ${rows.length?`<tr class="tot"><td colspan="4">TOTAL · ${rows.length} cotización(es)</td><td class="n">${n(T.fact)}</td><td class="n">${n(T.terc)}</td><td class="n">${n(T.prop)}</td><td class="n">${T.fact>0?Math.round(T.prop/T.fact*100)+'%':'—'}</td></tr>`:''}</tbody></table>
+      <div class="est-note">Montos en RD$, antes de ITBIS, con descuentos aplicados a tu parte. “Terceros” es el valor de los servicios ejecutados por otro profesional (estructural, eléctrico, etc.), que no constituye ganancia directa de Laios.${sin?`<br><b>${sin} cotización(es) sin desglose</b> (guardadas antes de esta función): ábrelas y guárdalas una vez para incluirlas.`:''}</div>`;
+    $('est-modal').classList.add('show'); $('est-modal').scrollTop=0;
+    $('est-modal')._data={rows:ok,T,label:periodoLabel()};
+  }
+  function nombreEstado(ext){ return ('Estado de cuenta Laios - '+periodoLabel()+'.'+ext).replace(/[^A-Za-z0-9ÁÉÍÓÚáéíóúñÑ .\-_]/g,''); }
+  async function estadoPDF(){
+    const el=$('est-doc'); toast('Generando PDF…', true);
+    try{ await html2pdf().set({margin:8,filename:nombreEstado('pdf'),image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from(el).save(); }
+    catch(e){ console.error(e); toast('No se pudo generar el PDF', false); }
+  }
   function cargarXLSX(){ return window.XLSX?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload=res; sc.onerror=()=>rej(new Error('xlsx')); document.head.appendChild(sc); }); }
   async function estadoExcel(){
     const d=$('est-modal')._data; if(!d) return;
-    try{ await cargarXLSX();
-      const aoa=[['Laios Group · Estado de cuenta (ganancia directa)'],['Período',d.label],['Montos en RD$, antes de ITBIS'],[],['Aceptada','N.º','Cliente','Proyecto','Aceptado','Terceros','Mi ganancia','% mío']];
+    try{
+      await cargarXLSX();
+      const aoa=[['Laios Group · Estado de cuenta (ganancia directa)'],['Período', d.label],['Montos en RD$, antes de ITBIS'],[],
+        ['Aceptada','N.º','Cliente','Proyecto','Aceptado','Terceros','Mi ganancia','% mío']];
       d.rows.forEach(r=>aoa.push([r.fecha,r.numero,r.cliente,r.proyecto,r.facturado,r.tercero,r.propio,r.pct==null?null:r.pct/100]));
-      const first=6,last=aoa.length;
-      aoa.push(['TOTAL','','','',{f:'SUM(E'+first+':E'+last+')'},{f:'SUM(F'+first+':F'+last+')'},{f:'SUM(G'+first+':G'+last+')'},{f:'IF(E'+(last+1)+'>0,G'+(last+1)+'/E'+(last+1)+',0)'}]);
-      const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:12},{wch:16},{wch:28},{wch:30},{wch:14},{wch:14},{wch:14},{wch:8}];
+      const first=6, last=aoa.length;
+      aoa.push(['TOTAL','','','',{f:`SUM(E${first}:E${last})`},{f:`SUM(F${first}:F${last})`},{f:`SUM(G${first}:G${last})`},{f:`IF(E${last+1}>0,G${last+1}/E${last+1},0)`}]);
+      const ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols']=[{wch:12},{wch:16},{wch:28},{wch:30},{wch:14},{wch:14},{wch:14},{wch:8}];
       for(let r=first-1;r<aoa.length;r++){ ['E','F','G'].forEach(c=>{ const cell=ws[c+(r+1)]; if(cell) cell.z='#,##0'; }); const pc=ws['H'+(r+1)]; if(pc) pc.z='0%'; }
-      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Estado de cuenta'); XLSX.writeFile(wb,nombreEstado('xlsx'));
-    }catch(e){ console.error(e); toast('No se pudo generar el Excel',true); }
+      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Estado de cuenta');
+      XLSX.writeFile(wb,nombreEstado('xlsx'));
+    }catch(e){ console.error(e); toast('No se pudo generar el Excel', false); }
   }
   $('est-close').addEventListener('click',()=>$('est-modal').classList.remove('show'));
   $('est-pdf').addEventListener('click',estadoPDF);
   $('est-xls').addEventListener('click',estadoExcel);
-  function renderDash(){
-    const rows=allQuotes.filter(r=>inPeriod(r.created_at,dashPeriod));
-    const planos=rows.filter(r=>r.tipo==='planos'), remod=rows.filter(r=>r.tipo==='remod');
-    const totDop=sumDop(rows), totUsd=sumUsd(rows);
-    // chart: últimos 6 meses (DOP, ambos)
-    const now=new Date(), meses=[];
-    for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); meses.push({y:d.getFullYear(),m:d.getMonth(),lbl:d.toLocaleDateString('es-DO',{month:'short'})}); }
-    const vals=meses.map(mm=>sumDop(allQuotes.filter(r=>{const d=r.created_at?new Date(r.created_at):null;return d&&d.getFullYear()===mm.y&&d.getMonth()===mm.m;})));
-    const max=Math.max(...vals,1);
-    const barsHTML=meses.map((mm,i)=>'<div class="bcol"><div class="bar'+(i===5?' gold':'')+'" style="height:'+Math.max(2,Math.round(vals[i]/max*100))+'%"></div><div class="bl">'+mm.lbl+'</div></div>').join('');
-    const recientes=rows.slice(0,dashPeriod==='sel'?60:8).map(r=>quoteRow(r)).join('') || '<div class="empty">Sin cotizaciones en este período.</div>';
-    const P=[['semana','Semana'],['mes','Mes'],['ano','Año'],['todo','Todo']];
-    $('v-dash').innerHTML=
-      '<div class="h1-row"><div class="h1">Dashboard</div></div>'+
-      '<div class="segs">'+P.map(x=>'<button data-p="'+x[0]+'" class="'+(dashPeriod===x[0]?'active':'')+'">'+x[1]+'</button>').join('')+'</div>'+
-      monthSel()+
-      '<div class="kpi-hero"><div class="l">Total cotizado</div><div class="v">'+fmt(totDop)+'</div>'+(totUsd>0?'<div class="usd">+ US$ '+Number(Math.round(totUsd)).toLocaleString('en-US')+'</div>':'')+'</div>'+
-      '<div class="kpi2"><div class="kpi"><div class="l">Planos / Diseño</div><div class="v">'+fmtShort(sumDop(planos))+'</div><div class="c">'+planos.length+' cotización(es)</div></div><div class="kpi"><div class="l">Remodelación</div><div class="v">'+fmtShort(sumDop(remod))+'</div><div class="c">'+remod.length+' cotización(es)</div></div></div>'+
-      ganCards()+
-      estadoCards(rows)+
-      '<div class="chart"><div class="t">Cotizado por mes · últimos 6</div><div class="bars">'+barsHTML+'</div></div>'+
-      '<div class="sec-h">'+(dashPeriod==='sel'?'Cotizaciones de '+esc(periodoLabel()):'Actividad reciente')+'</div>'+recientes;
+  function renderAlerta(){
+    const rows=periodRows();
+    const vencidas = rows.filter(q=>q.estado==='vencida').length;
+    const porVencer = rows.filter(q=>{ const v=vencInfo(q); return v && v.cls==='soon'; }).length;
+    const overdue = rows.filter(q=>{ const v=vencInfo(q); return v && v.cls==='over'; }).length;
+    const el=$('dash-alert');
+    if(!vencidas && !porVencer && !overdue){ el.style.display='none'; return; }
+    const partes=[];
+    if(porVencer) partes.push(`<b>${porVencer}</b> por vencer pronto`);
+    if(overdue) partes.push(`<b>${overdue}</b> ya vencida(s) sin marcar`);
+    if(vencidas) partes.push(`<b>${vencidas}</b> vencida(s) sin cerrar`);
+    el.innerHTML = '⚠️ '+partes.join(' · ')+' — toca para revisar y dar seguimiento';
+    el.style.display='';
   }
-  $('v-dash').addEventListener('change',e=>{ if(e.target.id==='mes-sel'){ if(e.target.value){ dashPeriod='sel'; dashMonth=e.target.value; } else { dashPeriod='mes'; dashMonth=''; } renderDash(); } });
-  $('v-dash').addEventListener('click',e=>{ if(e.target.closest('[data-estado]')){ abrirEstado(); return; } if(e.target.closest('[data-recalc]')){ e.preventDefault(); abrirModulo('planos',null,'recalc'); return; } const b=e.target.closest('button'); if(b&&b.dataset.p){ dashPeriod=b.dataset.p; dashMonth=''; renderDash(); return; } const row=e.target.closest('[data-openrow]'); if(row){ abrirCotiz(row.dataset.tipo, row.dataset.rid); } });
+  function renderChart(){
+    const now=new Date(), ML=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], data=[];
+    for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); data.push({d, monto:montoMes(d.getFullYear(),d.getMonth())}); }
+    const max=Math.max(1,...data.map(x=>x.monto));
+    $('bar-chart').innerHTML=data.map(x=>{
+      const h=Math.max(2,Math.round(x.monto/max*112));
+      const ym=x.d.getFullYear()+'-'+String(x.d.getMonth()+1).padStart(2,'0');
+      const cur= dashPeriod==='sel' ? ym===dashMonth : (x.d.getFullYear()===now.getFullYear()&&x.d.getMonth()===now.getMonth());
+      return `<div class="bar-col" data-ym="${ym}" title="Ver ${ML[x.d.getMonth()]} ${x.d.getFullYear()}"><div class="bar-val">RD$ ${fmtRD(x.monto)}</div><div class="bar ${cur?'cur':''}" style="height:${h}px"></div><div class="bar-lbl">${ML[x.d.getMonth()]}</div></div>`;
+    }).join('');
+  }
+  function diasDesde(q){ if(!q.created_at) return null; return Math.floor((Date.now()-new Date(q.created_at).getTime())/86400000); }
+  function vencInfo(q){ if(q.estado!=='enviada') return null; const dd=diasDesde(q); if(dd==null) return null; const left=15-dd; if(left<0) return {cls:'over',txt:'vencida'}; if(left<=3) return {cls:'soon',txt:left===0?'vence hoy':'vence en '+left+'d'}; return null; }
+  const ESTADOS=['borrador','enviada','aceptada','vencida'];
+  const NOMBRES = {
+    'v.oxvald@gmail.com':'Osvaldo',
+    'laracepp@gmail.com':'Laura'
+  };
+  const NOMBRES_ID = {
+    'bae33fa5-8a0b-4d60-aa4f-7ed8a9105c26':'Osvaldo',
+    '3c9e4907-fc9d-4a46-8d7b-29312a06e6d9':'Laura'
+  };
+  const displayName = e => { e=(e||'').toLowerCase(); return NOMBRES[e] || (e? e.split('@')[0] : '—'); };
+  const CODIGO_BORRAR = '2580';   // ← código para autorizar borrar una cotización (cámbialo por el que quieras)
+  function porNombre(id){ return NOMBRES_ID[id] || (id? id.slice(0,8) : '—'); }
+  async function cambiarEstado(id, nuevo){
+    if(!sb) return;
+    const q=dashData.find(x=>x.id===id); if(!q) return; const prev=q.estado; const prevAcept=q.aceptada_at; q.estado=nuevo;
+    const payload={estado:nuevo};
+    if(nuevo==='aceptada' && prev!=='aceptada'){ payload.aceptada_at=new Date().toISOString(); q.aceptada_at=payload.aceptada_at; }
+    else if(nuevo!=='aceptada' && prev==='aceptada'){ payload.aceptada_at=null; q.aceptada_at=null; }
+    renderResumen(); renderDashTable();
+    const { error } = await sb.from('cotizaciones').update(payload).eq('id',id);
+    if(error){ q.estado=prev; q.aceptada_at=prevAcept; renderResumen(); renderDashTable(); toast('No se pudo actualizar', false); }
+    else toast('Estado: '+nuevo);
+  }
+  function vencidasPendientes(){ return dashData.filter(q=>{ const v=vencInfo(q); return v && v.cls==='over'; }); }
+  async function marcarVencidas(){
+    const pend=vencidasPendientes(); if(!pend.length || !sb) return;
+    if(!confirm(`Marcar ${pend.length} cotización(es) enviada(s) como vencida(s)?`)) return;
+    for(const q of pend){ const { error } = await sb.from('cotizaciones').update({estado:'vencida'}).eq('id',q.id); if(!error) q.estado='vencida'; }
+    renderResumen(); renderDashTable(); toast('Vencidas actualizadas');
+  }
+  function renderDashTable(){
+    // botón "marcar vencidas"
+    const pend=vencidasPendientes(); const vb=$('btn-venc');
+    if(vb){ if(pend.length){ vb.style.display=''; vb.textContent='Marcar '+pend.length+' vencida'+(pend.length>1?'s':''); } else vb.style.display='none'; }
+    let rows=periodRows();
+    // también las aceptadas en este período aunque se hayan cotizado antes (para que cuadre la ganancia)
+    if(dashPeriod!=='todo'){ dashData.forEach(q=>{ if(q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod) && !rows.includes(q)) rows.push(q); }); }
+    if(dashFilter!=='todas') rows=rows.filter(q=>q.estado===dashFilter);
+    const {col,dir}=dashSort, mul=dir==='asc'?1:-1;
+    rows=rows.slice().sort((a,b)=>{ let A=a[col],B=b[col]; if(col==='total'){A=+A||0;B=+B||0;} else {A=(A||'').toString().toLowerCase();B=(B||'').toString().toLowerCase();} return (A<B?-1:A>B?1:0)*mul; });
+    const cont=$('dash-list');
+    if(!rows.length){ cont.innerHTML='<div class="dash-empty">No hay cotizaciones en este período.</div>'; return; }
+    const ar=c=> col===c?`<span class="ar">${dir==='asc'?'▲':'▼'}</span>`:'';
+    const head=`<thead><tr><th data-c="numero">N.º${ar('numero')}</th><th data-c="cliente_nombre">Cliente${ar('cliente_nombre')}</th><th data-c="proyecto" class="hidem">Proyecto${ar('proyecto')}</th><th data-c="estado">Estado${ar('estado')}</th><th data-c="creado_por" class="hidem">Por${ar('creado_por')}</th><th data-c="total" class="num">Monto${ar('total')}</th><th class="num">Gané</th><th data-c="created_at" class="hidem">Fecha${ar('created_at')}</th></tr></thead>`;
+    const ML=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    const body=rows.map(q=>{
+      const fecha=q.created_at?new Date(q.created_at).toLocaleDateString('es-DO',(dashPeriod==='todo'||dashPeriod==='ano')?{day:'2-digit',month:'short',year:'numeric'}:{day:'2-digit',month:'short'}):'';
+      const v=vencInfo(q); const chip=v?`<span class="venc ${v.cls}">${v.txt}</span>`:'';
+      let acBadge='';
+      if(q.estado==='aceptada' && q.aceptada_at && q.created_at){
+        const dc=new Date(q.created_at), da=new Date(q.aceptada_at);
+        if(dc.getFullYear()!==da.getFullYear() || dc.getMonth()!==da.getMonth()){
+          acBadge=`<span class="venc info" title="Cotizada ${ML[dc.getMonth()]} · aceptada ${ML[da.getMonth()]}">cot. ${ML[dc.getMonth()]} · acept. ${ML[da.getMonth()]}</span>`;
+        }
+      }
+      const sel=`<select class="estado-sel b-${q.estado}" data-id="${q.id}">${ESTADOS.map(e=>`<option value="${e}" ${e===q.estado?'selected':''}>${e}</option>`).join('')}</select>`;
+      return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}" data-tipo="${q.tipo}"><td class="dt-num">${q.numero||'—'} ${q.tipo==='remod'?'<span class="venc info">rem</span>':''}${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel}${acBadge?'<div style="margin-top:4px">'+acBadge+'</div>':''}</td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="gan-c">${q.estado==='aceptada'&&q.tipo==='planos'?(hasGan(q)?(dashPeriod!=='todo'&&!inPeriodAceptada(q,dashPeriod)&&q.aceptada_at?'<small>RD$ '+fmtRD(q.ganancia.propio)+' · en '+ML[new Date(q.aceptada_at).getMonth()]+'</small>':'RD$ '+fmtRD(q.ganancia.propio)):'<small>sin desglose</small>'):'<small>—</small>'}</td><td class="hidem">${fecha}</td></tr>`;
+    }).join('');
+    cont.innerHTML=`<div class="table-wrap"><table class="dt">${head}<tbody>${body}</tbody></table></div>`;
+    cont.querySelectorAll('th[data-c]').forEach(th=>th.addEventListener('click',()=>{ const c=th.dataset.c; if(dashSort.col===c) dashSort.dir=dashSort.dir==='asc'?'desc':'asc'; else dashSort={col:c,dir:(c==='total'||c==='created_at')?'desc':'asc'}; renderDashTable(); }));
+    cont.querySelectorAll('.estado-sel').forEach(sel=>{ sel.addEventListener('click',e=>e.stopPropagation()); sel.addEventListener('change',e=>{ e.stopPropagation(); cambiarEstado(sel.dataset.id, sel.value); }); });
+    cont.querySelectorAll('.dt-row').forEach(el=>el.addEventListener('click',()=>abrirCotiz(el.dataset.tipo,el.dataset.open)));
+  }
+    function wire(){
+  $('dash-filters').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashFilter=b.dataset.f; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashTable(); });
+  $('period-seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashPeriod=b.dataset.p; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashboard(); });
+  function elegirMes(ym){ dashPeriod='sel'; dashMonth=ym; document.querySelectorAll('#period-seg button').forEach(x=>x.classList.remove('active')); renderDashboard(); }
+  $('month-sel').addEventListener('change',e=>{ if(e.target.value) elegirMes(e.target.value); });
+  $('bar-chart').addEventListener('click',e=>{ const c=e.target.closest('[data-ym]'); if(c) elegirMes(c.dataset.ym); });
+  $('dash-alert').addEventListener('click', ()=>{
+    const hasVenc=periodRows().some(q=>q.estado==='vencida');
+    dashFilter = hasVenc ? 'vencida' : 'enviada';
+    [...$('dash-filters').children].forEach(x=>x.classList.toggle('active', x.dataset.f===dashFilter));
+    renderDashTable();
+    $('dash-list').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  $('btn-venc').addEventListener('click', marcarVencidas);
+
+
+      $('btn-estado').addEventListener('click',abrirEstado);
+      $('btn-recalc').addEventListener('click',()=>abrirModulo('planos',null,'recalc'));
+    }
+    function render(){ dashData=allQuotes; if(!built) build(); renderDashboard(); }
+    return {render};
+  })();
+  function renderDash(){ Dash.render(); }
 
   // ================= CLIENTES =================
   const cotsCliente=cid=>allQuotes.filter(q=>q.cliente_id===cid);
