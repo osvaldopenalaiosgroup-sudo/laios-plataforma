@@ -1483,8 +1483,9 @@
     if(!s.services||typeof s.services!=='object') s.services=d.services;
     // cotizaciones guardadas antes de los servicios nuevos: agregarlos al final del orden
     d.serviceOrder.forEach(k=>{ if(!s.serviceOrder.includes(k)) s.serviceOrder.push(k); });
-    $('i-cliente').value=s.cliente||''; $('i-proyecto').value=s.proyecto||''; $('i-ubic').value=s.ubic||'';
     currentClienteId=s.cliente_id||null;
+    { const _c=(typeof clientesCache!=='undefined'&&currentClienteId)?clientesCache.find(x=>x.id===currentClienteId):null; $('i-cliente').value=(_c&&_c.nombre)||s.cliente||''; }
+    $('i-proyecto').value=s.proyecto||''; $('i-ubic').value=s.ubic||'';
     state.niveles=s.niveles; state.metrajeMode=s.metrajeMode; state.areaUniforme=s.areaUniforme; state.areas=(s.areas||[]).slice();
     state.piscina=s.piscina; state.itbis=s.itbis; state.showDetail=s.showDetail; state.cur=s.cur;
     state.serviceOrder=s.serviceOrder.slice(); state.renderQty=(s.renderQty!=null?s.renderQty:1); state.paisajeM2=(s.paisajeM2!=null?s.paisajeM2:100); state.notes=s.notas||''; $('i-notas').value=state.notes; state.terceros=Object.assign({},s.terceros); TER_FIJOS.forEach(k=>state.terceros[k]=true); state.services=Object.assign({},s.services); state.process=s.process.map(p=>Object.assign({},p));
