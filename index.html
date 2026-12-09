@@ -777,7 +777,8 @@
     el.innerHTML=`<span><b>${rows.length}</b> cotización(es) hechas · <b>RD$ ${fmtRD(cot.dop)}</b>${cot.usd>0?' + US$ '+fmtRD(cot.usd):''}</span><span class="fin"><b>${acc.length}</b> aceptada(s) en el período · ganancia directa <b class="gan">RD$ ${fmtRD(gs.propio)}</b>${gs.sin?` <small>(${gs.sin} sin desglose)</small>`:''}</span>`;
   }
   function pendGan(){ return dashData.filter(q=>q.tipo==='planos'&&!hasGan(q)); }
-  function updRecalcBtn(){ const b=$('btn-recalc'); if(!b) return; const n=pendGan().length; b.style.display=n?'':'none'; b.textContent='Calcular ganancia de '+n+' guardada(s)'; }
+  function pendRemod(){ return dashData.filter(q=>q.tipo==='remod'&&!hasGan(q)&&!esUSD(q)); }
+  function updRecalcBtn(){ const b=$('btn-recalc'); if(!b) return; const n=pendGan().length+pendRemod().length; b.style.display=n?'':'none'; b.textContent='Calcular ganancia de '+n+' guardada(s)'; }
   function renderDashboard(){ buildMonthSel(); renderResumen(); renderResumenMes(); renderDashTable(); updRecalcBtn(); }
   function inPeriod(q,p){
     if(p==='todo') return true;
@@ -817,7 +818,7 @@
   const usdNota = m => m.usd>0 ? `<div class="kpi-d flat">+ US$ ${fmtRD(m.usd)}</div>` : '';
   // ganancia directa (guardada en cada cotización al guardarla)
   const hasGan=q=>q.ganancia && typeof q.ganancia==='object' && q.ganancia.propio!=null;
-  function ganSum(arr){ let propio=0, tercero=0, sin=0; arr.forEach(q=>{ if(q.tipo!=='planos') return; if(hasGan(q)){ propio+=Number(q.ganancia.propio)||0; tercero+=Number(q.ganancia.tercero)||0; } else sin++; }); return {propio,tercero,sin}; }
+  function ganSum(arr){ let propio=0, tercero=0, sin=0; arr.forEach(q=>{ if(q.tipo!=='planos'&&q.tipo!=='remod'&&!(q.tipo==='general'&&hasGan(q))) return; if(esUSD(q)) return; if(hasGan(q)){ propio+=Number(q.ganancia.propio)||0; tercero+=Number(q.ganancia.tercero)||0; } else sin++; }); return {propio,tercero,sin}; }
   function renderResumen(){
     const rows=periodRows();
     const cot=sumaMoneda(rows), count=rows.length;
@@ -863,7 +864,7 @@
     return 'Todo el historial';
   }
   function estadoRows(){
-    return dashData.filter(q=>q.tipo==='planos' && q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod))
+    return dashData.filter(q=>(q.tipo==='planos'||q.tipo==='remod'||(q.tipo==='general'&&hasGan(q))) && !esUSD(q) && q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod))
       .sort((a,b)=>new Date(a.aceptada_at||a.created_at)-new Date(b.aceptada_at||b.created_at))
       .map(q=>{ const g=hasGan(q)?q.ganancia:null, d=new Date(q.aceptada_at||q.created_at);
         const propio=g?Number(g.propio)||0:null, terc=g?Number(g.tercero)||0:null;
@@ -881,7 +882,7 @@
       <div class="est-kpis"><div><div class="l">Aceptado (sin ITBIS)</div><div class="v">RD$ ${n(T.fact)}</div></div><div><div class="l">De terceros</div><div class="v">RD$ ${n(T.terc)}</div></div><div><div class="l">Mi ganancia directa</div><div class="v gold">RD$ ${n(T.prop)}</div></div></div>
       <table class="est-t"><thead><tr><th>Aceptada</th><th>N.º</th><th>Cliente</th><th>Proyecto</th><th class="n">Aceptado</th><th class="n">Terceros</th><th class="n">Mi ganancia</th><th class="n">%</th></tr></thead><tbody>${body}
       ${rows.length?`<tr class="tot"><td colspan="4">TOTAL · ${rows.length} cotización(es)</td><td class="n">${n(T.fact)}</td><td class="n">${n(T.terc)}</td><td class="n">${n(T.prop)}</td><td class="n">${T.fact>0?Math.round(T.prop/T.fact*100)+'%':'—'}</td></tr>`:''}</tbody></table>
-      <div class="est-note">Montos en RD$, antes de ITBIS, con descuentos aplicados a tu parte. “Terceros” es el valor de los servicios ejecutados por otro profesional (estructural, eléctrico, etc.), que no constituye ganancia directa de Laios.${sin?`<br><b>${sin} cotización(es) sin desglose</b> (guardadas antes de esta función): ábrelas y guárdalas una vez para incluirlas.`:''}</div>`;
+      <div class="est-note">Montos en RD$, antes de ITBIS, con descuentos aplicados a tu parte. “Terceros” es el valor de los servicios ejecutados por otro profesional (estructural, eléctrico, etc.) y, en remodelaciones, los costos de la obra; no constituyen ganancia directa de Laios. En remodelaciones tu ganancia es el honorario profesional.${sin?`<br><b>${sin} cotización(es) sin desglose</b> (guardadas antes de esta función): ábrelas y guárdalas una vez para incluirlas.`:''}</div>`;
     $('est-modal').classList.add('show'); $('est-modal').scrollTop=0;
     $('est-modal')._data={rows:ok,T,label:periodoLabel()};
   }
@@ -996,7 +997,7 @@
       const acEdit=q.estado==='aceptada'?`<span class="venc info" data-fecha="${q.id}" style="cursor:pointer" title="Cambiar fecha de aceptación">${q.aceptada_at?'':'~ '}acept. ${new Date(q.aceptada_at||q.created_at).toLocaleDateString('es-DO',{day:'2-digit',month:'short'})} ✎</span>`:'';
       const pg=pagosSum(q), cobCell=q.estado==='aceptada'?`<button class="venc info" data-pay="${q.id}" style="cursor:pointer;border:none" title="Registrar / ver pagos">RD$ ${fmtRD(pg)} / ${fmtRD(q.total)}${pg>=Number(q.total||0)&&pg>0?' ✓':''}</button>`:'<small>—</small>';
       const sel=`<select class="estado-sel b-${q.estado}" data-id="${q.id}">${ESTADOS.map(e=>`<option value="${e}" ${e===q.estado?'selected':''}>${e}</option>`).join('')}</select>`;
-      return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}" data-tipo="${q.tipo}"><td class="dt-num">${q.numero||'—'} ${q.tipo==='remod'?'<span class="venc info">rem</span>':''}${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel}<div style="margin-top:4px">${acBadge}${acEdit}</div></td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="gan-c fin">${q.estado==='aceptada'&&q.tipo==='planos'?(hasGan(q)?(dashPeriod!=='todo'&&!inPeriodAceptada(q,dashPeriod)&&q.aceptada_at?'<small>RD$ '+fmtRD(q.ganancia.propio)+' · en '+ML[new Date(q.aceptada_at).getMonth()]+'</small>':'RD$ '+fmtRD(q.ganancia.propio)):'<small>sin desglose</small>'):'<small>—</small>'}</td><td class="num fin">${cobCell}</td><td class="hidem">${fecha}</td></tr>`;
+      return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}" data-tipo="${q.tipo}"><td class="dt-num">${q.numero||'—'} ${q.tipo==='remod'?'<span class="venc info">rem</span>':''}${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel}<div style="margin-top:4px">${acBadge}${acEdit}</div></td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="gan-c fin">${q.estado==='aceptada'&&(q.tipo==='planos'||q.tipo==='remod'||(q.tipo==='general'&&hasGan(q)))?(hasGan(q)?(dashPeriod!=='todo'&&!inPeriodAceptada(q,dashPeriod)&&q.aceptada_at?'<small>RD$ '+fmtRD(q.ganancia.propio)+' · en '+ML[new Date(q.aceptada_at).getMonth()]+'</small>':'RD$ '+fmtRD(q.ganancia.propio)):'<small>sin desglose</small>'):'<small>—</small>'}</td><td class="num fin">${cobCell}</td><td class="hidem">${fecha}</td></tr>`;
     }).join('');
     cont.innerHTML=`<div class="table-wrap"><table class="dt">${head}<tbody>${body}</tbody></table></div>`;
     cont.querySelectorAll('th[data-c]').forEach(th=>th.addEventListener('click',()=>{ const c=th.dataset.c; if(dashSort.col===c) dashSort.dir=dashSort.dir==='asc'?'desc':'asc'; else dashSort={col:c,dir:(c==='total'||c==='created_at')?'desc':'asc'}; renderDashTable(); }));
@@ -1008,6 +1009,31 @@
     const pagosSum=q=>pagosOf(q).reduce((s,p)=>s+(Number(p.m)||0),0);
     function cobradoPeriodo(){ let t=0; dashData.forEach(q=>pagosOf(q).forEach(p=>{ if(p.f&&inPeriod({created_at:p.f+'T12:00:00'},dashPeriod)) t+=Number(p.m)||0; })); return t; }
     function porCobrarTotal(){ let monto=0,n=0; dashData.forEach(q=>{ if(q.estado!=='aceptada'||esUSD(q)) return; const r=Number(q.total||0)-pagosSum(q); if(r>0.5){ monto+=r; n++; } }); return {monto,n}; }
+    function ganRemodDeData(d){
+      const itSub=it=>it.pa?(Number(it.monto)||0):(Number(it.cant)||0)*(Number(it.costo)||0);
+      let costos=0; (d.espacios||[]).forEach(e=>(e.partidas||[]).forEach(p=>(p.acapites||[]).forEach(a=>(a.items||[]).forEach(it=>{ costos+=itSub(it); }))));
+      const h=d.hon||{tipo:'pct',pct:15,monto:0};
+      const hon=h.tipo==='pa'?(Number(h.monto)||0):costos*(Number(h.pct)||0)/100;
+      return {propio:Math.round(hon*100)/100, tercero:Math.round(costos*100)/100, bruto:costos+hon, descuento:0};
+    }
+    async function recalcTodo(){
+      const pr=pendRemod(), pp=pendGan();
+      if(pr.length){
+        if(!confirm('Se calculará tu ganancia (el honorario profesional) de '+pr.length+' remodelación(es) guardada(s). No cambia precios ni estados. ¿Continuar?')) return;
+        let ok=0,fail=0;
+        for(const q of pr){
+          try{
+            const {data:row,error}=await sb.from('cotizaciones').select('data').eq('id',q.id).single();
+            if(error||!row||!row.data||typeof row.data!=='object') throw new Error('sin data');
+            const g=ganRemodDeData(row.data);
+            const r=await sb.from('cotizaciones').update({data:Object.assign({},row.data,{ganancia:g})}).eq('id',q.id);
+            if(r.error) throw r.error; q.ganancia=g; ok++;
+          }catch(e){ fail++; }
+        }
+        renderDashboard(); toast(ok+' remodelación(es) calculada(s)'+(fail?' · '+fail+' con error':''), !fail);
+      }
+      if(pp.length){ abrirModulo('planos',null,'recalc'); }
+    }
     let pgId=null;
     function pintarPagos(){
       const q=dashData.find(x=>String(x.id)===String(pgId)); if(!q) return;
@@ -1070,7 +1096,7 @@
 
       $('btn-estado').addEventListener('click',abrirEstado);
       $('btn-respaldo').addEventListener('click',respaldo);
-      $('btn-recalc').addEventListener('click',()=>abrirModulo('planos',null,'recalc'));
+      $('btn-recalc').addEventListener('click',recalcTodo);
     }
     function render(){ dashData=allQuotes; if(!built) build(); renderDashboard(); }
     return {render};
@@ -1177,10 +1203,12 @@
     let cur=null, curId=null;
     const blocAmt=b=> b.modo==='pa'?(Number(b.pa)||0):(Number(b.cant)||0)*(Number(b.precio)||0);
     const subtotal=()=>cur.bloques.reduce((s,b)=>s+blocAmt(b),0);
-    const itbisMonto=()=>cur.itbis?subtotal()*0.18:0;
-    const totalFinal=()=>subtotal()+itbisMonto();
+    const honMonto=()=>{ const h=cur.hon||{}; return h.tipo==='pa'?(Number(h.monto)||0):subtotal()*(Number(h.pct)||0)/100; };
+    const baseTot=()=>subtotal()+honMonto();
+    const itbisMonto=()=>cur.itbis?baseTot()*0.18:0;
+    const totalFinal=()=>baseTot()+itbisMonto();
     const nuevoBloque=()=>({titulo:'',desc:'',modo:'pa',cant:'',precio:'',pa:''});
-    const nuevaCot=()=>({cliente_id:null,cliente_nombre:'',proyecto:'',numero:'',estado:'borrador',moneda:(ajustes.moneda_default||'DOP'),itbis:!!ajustes.itbis_default,bloques:[nuevoBloque()]});
+    const nuevaCot=()=>({cliente_id:null,cliente_nombre:'',proyecto:'',numero:'',estado:'borrador',moneda:(ajustes.moneda_default||'DOP'),itbis:!!ajustes.itbis_default,hon:{tipo:'pct',pct:0,monto:0},bloques:[nuevoBloque()]});
 
     function volver(){ $$('gen-screen').classList.add('hide'); $$('gen-savebar').classList.add('hide'); $$('gen-preview').classList.add('hide'); cargarTodo(); }
     function nuevo(){ cur=nuevaCot(); curId=null; $$('gen-screen').classList.remove('hide'); render(); $$('gen-editor').scrollTop=0; }
@@ -1192,6 +1220,7 @@
         cur.cliente_id=data.cliente_id; cur.cliente_nombre=data.cliente_nombre; cur.proyecto=data.proyecto;
         cur.numero=data.numero; cur.estado=data.estado; cur.moneda=data.moneda||'DOP'; cur.itbis=!!data.itbis;
         if(!cur.bloques||!cur.bloques.length) cur.bloques=[nuevoBloque()];
+        if(!cur.hon) cur.hon={tipo:'pct',pct:0,monto:0};
         curId=id; $$('gen-screen').classList.remove('hide'); render(); $$('gen-editor').scrollTop=0;
       }catch(e){ toast('Error de conexión',true); }
     }
@@ -1208,15 +1237,17 @@
           : '<div class="nums"><div class="nb qty"><small>Cant.</small><input inputmode="decimal" value="'+(b.cant==null?'':b.cant)+'" data-gk="cant" data-gi="'+i+'"></div><div class="times">×</div><div class="nb cost"><small>Precio</small><input inputmode="decimal" value="'+(b.precio==null?'':b.precio)+'" data-gk="precio" data-gi="'+i+'"></div><div class="subb"><small>Subt.</small><b>'+fmt(blocAmt(b))+'</b></div></div>';
         return '<div class="espacio"><div class="esp-head"><div class="esp-icon">▤</div><input class="esp-name" placeholder="Título (ej. Levantamiento arquitectónico)" value="'+esc(b.titulo)+'" data-gk="titulo" data-gi="'+i+'"><button class="x-btn" data-gdel="'+i+'">✕</button></div><div class="pd-lbl">Descripción — párrafos y viñetas (va en el PDF)</div><textarea class="part-desc" data-gk="desc" data-gi="'+i+'" rows="5" placeholder="Detalle de lo que se hará. Puedes poner varios párrafos, y viñetas o números escribiéndolos (ej. • o 1.)">'+esc(b.desc)+'</textarea><div class="it-top" style="margin-top:10px">'+modes+'</div>'+det+'</div>';
       }).join('');
-      const itbisHTML='<div class="opt-card"><div class="opt-h">Impuestos</div><div class="opt-row"><label class="switch"><input type="checkbox" id="g-itbis" '+(cur.itbis?'checked':'')+'> Aplicar ITBIS (18%)</label><div class="opt-amt">'+fmt(itbisMonto())+'</div></div></div>';
-      $$('gen-editor').innerHTML=meta+estadoHTML+bloq+'<button class="add-esp" id="g-add"><span class="g">+</span> Agregar bloque</button>'+itbisHTML;
+      const h=cur.hon||(cur.hon={tipo:'pct',pct:0,monto:0});
+      const honHTML='<div class="opt-card"><div class="opt-h">Honorario profesional</div><div class="seg"><button class="'+(h.tipo==='pct'?'active':'')+'" data-ghon="pct">Porcentaje</button><button class="'+(h.tipo==='pa'?'active':'')+'" data-ghon="pa">Monto (PA)</button></div><div class="opt-row"><div class="opt-in">'+(h.tipo==='pct'?'<input inputmode="decimal" value="'+(h.pct==null?'':h.pct)+'" data-gk="honpct"><span class="u">% sobre los bloques</span>':'<span class="u">RD$</span><input inputmode="decimal" value="'+(h.monto||'')+'" data-gk="honmonto" style="width:120px">')+'</div><div class="opt-amt" id="g-hon-amt">'+fmt(honMonto())+'</div></div></div>';
+      const itbisHTML='<div class="opt-card"><div class="opt-h">Impuestos</div><div class="opt-row"><label class="switch"><input type="checkbox" id="g-itbis" '+(cur.itbis?'checked':'')+'> Aplicar ITBIS (18%)</label><div class="opt-amt" id="g-itbis-amt">'+fmt(itbisMonto())+'</div></div></div>';
+      $$('gen-editor').innerHTML=meta+estadoHTML+bloq+'<button class="add-esp" id="g-add"><span class="g">+</span> Agregar bloque</button>'+honHTML+itbisHTML;
       $$('gen-title').textContent = cur.numero ? ('General · '+cur.numero) : 'Nueva general / servicios';
       barra();
     }
     function barra(){ const b=$$('gen-savebar'); b.innerHTML='<div class="sb-inner"><div class="sb-total"><div class="l">Total al cliente</div><div class="v">'+fmt(totalFinal())+'</div></div><div class="sb-acts"><button class="b-prev" id="g-prev">Ver PDF</button><button class="b-save" id="g-save">Guardar</button></div></div>'; b.classList.remove('hide'); }
 
     function preview(){
-      const st=subtotal(), itb=itbisMonto(), tot=totalFinal();
+      const st=baseTot(), itb=itbisMonto(), tot=totalFinal();
       const blocks=cur.bloques.map(b=>'<div class="cl-esp"><div class="cl-top"><div class="cl-name">'+esc(b.titulo||'—')+'</div><div class="cl-amt">'+fmt(blocAmt(b))+'</div></div>'+(b.desc&&b.desc.trim()?'<div class="cl-desc" style="white-space:pre-line">'+esc(b.desc.trim())+'</div>':'')+'</div>').join('');
       const totHTML=cur.itbis
         ? '<div class="sh-tr"><span>Subtotal</span><span>'+fmt(st)+'</span></div><div class="sh-tr"><span>ITBIS (18%)</span><span>'+fmt(itb)+'</span></div><div class="sh-tr big"><span>Total</span><span class="tot-v">'+fmt(tot)+'</span></div>'
@@ -1228,6 +1259,7 @@
     async function guardar(){
       const btn=$$('g-save'); if(btn){btn.textContent='Guardando…';btn.disabled=true;}
       try{
+        { const hm=honMonto(); if(hm>0) cur.ganancia={propio:Math.round(hm*100)/100, tercero:Math.round(subtotal()*100)/100, bruto:baseTot(), descuento:0}; else delete cur.ganancia; }
         const row={ tipo:'general', cliente_id:cur.cliente_id, cliente_nombre:cur.cliente_nombre, proyecto:cur.proyecto, estado:cur.estado, moneda:cur.moneda, itbis:cur.itbis, total:totalFinal(), data:cur };
         let res;
         if(curId) res=await sb.from('cotizaciones').update(row).eq('id',curId).select('id,numero').single();
@@ -1243,9 +1275,10 @@
       const t=e.target;
       if(t.id==='g-proy'){ cur.proyecto=t.value; return; }
       const k=t.dataset.gk; if(k===undefined) return;
+      if(k==='honpct'||k==='honmonto'){ if(k==='honpct') cur.hon.pct=t.value; else cur.hon.monto=t.value; const ha=$$('g-hon-amt'), ia2=$$('g-itbis-amt'); if(ha) ha.textContent=fmt(honMonto()); if(ia2) ia2.textContent=fmt(itbisMonto()); barra(); return; }
       const i=+t.dataset.gi, b=cur.bloques[i]; if(!b) return;
       b[k]=t.value;
-      if(k==='cant'||k==='precio'||k==='pa'){ const box=t.closest('.espacio'); const sb2=box&&box.querySelector('.subb b'); if(sb2) sb2.textContent=fmt(blocAmt(b)); const ia=$$('gen-editor').querySelector('.opt-amt'); if(ia) ia.textContent=fmt(itbisMonto()); barra(); }
+      if(k==='cant'||k==='precio'||k==='pa'){ const box=t.closest('.espacio'); const sb2=box&&box.querySelector('.subb b'); if(sb2) sb2.textContent=fmt(blocAmt(b)); const ia=$$('g-itbis-amt'); if(ia) ia.textContent=fmt(itbisMonto()); const ha=$$('g-hon-amt'); if(ha) ha.textContent=fmt(honMonto()); barra(); }
     });
     $$('gen-editor').addEventListener('change',e=>{
       if(e.target.id==='g-cli'){ cur.cliente_id=e.target.value||null; const c=clientes.find(x=>x.id===cur.cliente_id); cur.cliente_nombre=c?c.nombre:''; }
@@ -1256,6 +1289,7 @@
       if(b.dataset.gmode){ const pr=b.dataset.gmode.split(':'); cur.bloques[+pr[1]].modo=(pr[0]==='pa'?'pa':'mult'); render(); return; }
       if(b.dataset.gdel!==undefined){ const i=+b.dataset.gdel; if(cur.bloques.length>1){ cur.bloques.splice(i,1); render(); } else toast('Debe haber al menos un bloque',true); return; }
       if(b.dataset.est){ cur.estado=b.dataset.est; render(); return; }
+      if(b.dataset.ghon){ cur.hon.tipo=b.dataset.ghon; render(); return; }
       if(b.id==='g-add'){ cur.bloques.push(nuevoBloque()); render(); $$('gen-editor').scrollTop=$$('gen-editor').scrollHeight; return; }
     });
     $$('gen-savebar').addEventListener('click',e=>{
@@ -1418,6 +1452,7 @@
     async function guardar(){
       const btn=$$('rm-btn-save'); if(btn){btn.textContent='Guardando…';btn.disabled=true;}
       try{
+        cur.ganancia={propio:Math.round(honMonto()*100)/100, tercero:Math.round(costosTot()*100)/100, bruto:baseTot(), descuento:0};
         const row={ tipo:'remodelacion', cliente_id:cur.cliente_id, cliente_nombre:cur.cliente_nombre, proyecto:cur.proyecto, estado:cur.estado, moneda:cur.moneda, itbis:cur.itbis, total:totalFinal(), data:cur };
         let res;
         if(curId) res=await sb.from('cotizaciones').update(row).eq('id',curId).select('id,numero').single();
