@@ -417,6 +417,18 @@
   #v-dash .dsh .sec-h2-row .btn-est{margin-left:auto;} #v-dash .dsh .sec-h2-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   #v-dash .dsh .sec-h2{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 12px;padding-bottom:6px;border-bottom:1.5px solid var(--ink);}
   @media(max-width:600px){ #v-dash .dsh .kpi-grid{grid-template-columns:repeat(2,1fr);} #v-dash .dsh table.dt .hidem{display:none;} }
+
+  #pg-modal{position:fixed;inset:0;background:rgba(19,47,51,.74);z-index:950;display:none;align-items:center;justify-content:center;padding:16px;}
+  #pg-modal.show{display:flex;}
+  .pg-card{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px;max-height:90vh;overflow:auto;}
+  .pg-t{font-family:'Anton';font-size:20px;} .pg-s{font-family:'IBM Plex Mono';font-size:11px;color:var(--gray);margin:6px 0 12px;}
+  .pg-r{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;} .pg-r button{border:none;background:none;color:#b00020;cursor:pointer;}
+  .pg-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;} .pg-add input{border:1px solid var(--line-2);border-radius:8px;padding:9px;font-size:13px;} .pg-add #pg-n,.pg-add #pg-ok{grid-column:1/-1;}
+  .pg-add button{background:var(--gold);color:var(--teal);border:none;border-radius:999px;padding:11px;font-weight:700;cursor:pointer;}
+  .pg-x{margin-top:14px;width:100%;border:1px solid var(--line-2);background:none;border-radius:999px;padding:10px;cursor:pointer;}
+
+  /* solo Osvaldo y Laura ven ganancias, terceros y cobros */
+  html.noadmin .fin, html.noadmin #btn-estado, html.noadmin #btn-recalc, html.noadmin #btn-respaldo, html.noadmin #est-modal, html.noadmin #pg-modal{display:none !important;}
 </style>
 </head>
 <body>
@@ -506,6 +518,7 @@
   <div class="embed-bar"><button id="embed-back">← Inicio</button><span class="t" id="embed-title"></span></div>
   <iframe id="embed-frame" title="módulo"></iframe>
 </div>
+<div id="pg-modal" role="dialog" aria-label="Pagos"><div class="pg-card"><div id="pg-body"></div><button id="pg-close" class="pg-x">Cerrar</button></div></div>
 <div id="est-modal" role="dialog" aria-label="Estado de cuenta"><div class="est-bar"><button id="est-pdf">Descargar PDF</button><button id="est-xls">Descargar Excel</button><button class="sec" id="est-close">Cerrar ✕</button></div><div class="est-sheet" id="est-doc"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -525,7 +538,11 @@
   function empBrand(){ const n=(ajustes.nombre||'Laios Group').trim(); const p=n.split(' '); return '<span class="g">'+esc(p[0])+'</span>'+(p.length>1?' '+esc(p.slice(1).join(' ')):''); }
   function empContacto(){ return [ajustes.rnc?'RNC '+ajustes.rnc:'', ajustes.telefono||'', ajustes.email||''].filter(Boolean).map(esc).join(' · '); }
   function empNota(){ return esc(ajustes.nota_pie || ('Cotización sujeta a levantamiento en sitio. Válida por '+(ajustes.validez_dias||15)+' días.')); }
-  const esUSD=r=>(r.moneda||'').toUpperCase()==='USD';
+  const ADMINS=['v.oxvald@gmail.com','laracepp@gmail.com'];
+  const NOMBRES_EMAIL={'v.oxvald@gmail.com':'Osvaldo','laracepp@gmail.com':'Laura'};
+  const nombreDe=e=>{ e=String(e||'').toLowerCase(); return NOMBRES_EMAIL[e]||e.split('@')[0]; };
+  const esAdmin=e=>ADMINS.includes(String(e||'').toLowerCase());
+  const esUSD=r=>r.tipo==='planos'?false:(r.moneda||'').toUpperCase()==='USD';
   const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast show'+(err?' err':'');setTimeout(()=>t.className='toast',2200);};
 
   // ICONOS (estilo 2 redondeado, teal via currentColor/stroke)
@@ -566,11 +583,11 @@
     }catch(e){ if(isNet(e)&&attempt<3){setTimeout(()=>login(attempt+1),4000);return;} $('login-msg').textContent='No se pudo conectar.'; }
   }
   function onLogin(session){
-    userEmail=session.user.email||'';
+    userEmail=session.user.email||''; document.documentElement.classList.toggle('noadmin',!esAdmin(userEmail));
     try{localStorage.setItem('laios_email',userEmail);}catch(e){}
     $('login-pass').value='';
     $('login').classList.add('hide'); $('app').classList.remove('hide');
-    const nm=userEmail.split('@')[0];
+    const nm=nombreDe(userEmail);
     $('dr-name').textContent=nm; $('dr-av').textContent=(nm[0]||'?').toUpperCase();
     const dn=$('dt-name'); if(dn) dn.textContent=(nm.split(' ')[0]||'Hola');
     const da=$('dt-accname'); if(da) da.textContent=nm;
@@ -604,7 +621,7 @@
   function avatarSrc(id){ const i=parseInt(String(id||'').replace('av-',''),10); return (i>=1&&i<=AVATARS.length)?AVATARS[i-1]:''; }
   function aplicarFoto(){
     const src=fotoLocal()||avatarSrc(userAvatar);
-    const ini=((userEmail.split('@')[0]||'?')[0]||'?').toUpperCase();
+    const ini=((nombreDe(userEmail)||'?')[0]||'?').toUpperCase();
     ['dr-av','dt-ph'].forEach(id=>{ const el=$(id); if(!el) return;
       if(src){ el.style.backgroundImage='url('+src+')'; el.textContent=''; }
       else { el.style.backgroundImage=''; el.textContent=ini; } });
@@ -664,7 +681,7 @@
     try{
       const [cl,qc,emp]=await Promise.all([
         sb.from('clientes').select('id,nombre,contacto,rnc').order('nombre'),
-        sb.from('cotizaciones').select('id,tipo,numero,cliente_id,cliente_nombre,proyecto,estado,moneda,total,created_at,aceptada_at,creado_por,ganancia:data->ganancia').order('created_at',{ascending:false}),
+        sb.from('cotizaciones').select('id,tipo,numero,cliente_id,cliente_nombre,proyecto,estado,moneda,total,created_at,aceptada_at,creado_por,ganancia:data->ganancia,pagos:data->pagos').order('created_at',{ascending:false}),
         sb.from('empresa').select('*').eq('id',1).single()
       ]);
       clientes=cl.data||[];
@@ -738,7 +755,7 @@
       '<div class="dsh"><div class="period-row"><div class="period-seg" id="period-seg"><button data-p="mes" class="active">Este mes</button><button data-p="mespasado">Mes pasado</button><button data-p="ano">Este año</button><button data-p="todo">Todo</button></div><select id="month-sel" class="month-sel" aria-label="Elegir mes"></select></div>'+
       '<div class="dash-alert" id="dash-alert" style="display:none"></div><div class="kpi-grid" id="kpi-grid"></div>'+
       '<div class="cb"><div class="cb-head"><span>Cotizado por mes</span><span class="cb-sub">últimos 12 meses · toca un mes para verlo</span></div><div id="bar-chart" class="bars"></div></div>'+
-      '<div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-est" id="btn-recalc" style="display:none"></button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>'+
+      '<div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-est" id="btn-recalc" style="display:none"></button><button class="btn-est" id="btn-respaldo">Respaldo</button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>'+
       '<div class="dash-sum" id="dash-sum"></div><div class="dash-filters" id="dash-filters"><button class="active" data-f="todas">Todas</button><button data-f="borrador">Borrador</button><button data-f="enviada">Enviada</button><button data-f="aceptada">Aceptada</button><button data-f="vencida">Vencida</button></div><div id="dash-list"></div></div>';
     let built=false;
     function build(){ $('v-dash').innerHTML=HTML; built=true; wire(); }
@@ -757,7 +774,7 @@
     const el=$('dash-sum'); if(!el) return;
     const rows=periodRows(), cot=sumaMoneda(rows);
     const acc=dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod)), gs=ganSum(acc);
-    el.innerHTML=`<span><b>${rows.length}</b> cotización(es) hechas · <b>RD$ ${fmtRD(cot.dop)}</b>${cot.usd>0?' + US$ '+fmtRD(cot.usd):''}</span><span><b>${acc.length}</b> aceptada(s) en el período · ganancia directa <b class="gan">RD$ ${fmtRD(gs.propio)}</b>${gs.sin?` <small>(${gs.sin} sin desglose)</small>`:''}</span>`;
+    el.innerHTML=`<span><b>${rows.length}</b> cotización(es) hechas · <b>RD$ ${fmtRD(cot.dop)}</b>${cot.usd>0?' + US$ '+fmtRD(cot.usd):''}</span><span class="fin"><b>${acc.length}</b> aceptada(s) en el período · ganancia directa <b class="gan">RD$ ${fmtRD(gs.propio)}</b>${gs.sin?` <small>(${gs.sin} sin desglose)</small>`:''}</span>`;
   }
   function pendGan(){ return dashData.filter(q=>q.tipo==='planos'&&!hasGan(q)); }
   function updRecalcBtn(){ const b=$('btn-recalc'); if(!b) return; const n=pendGan().length; b.style.display=n?'':'none'; b.textContent='Calcular ganancia de '+n+' guardada(s)'; }
@@ -794,7 +811,8 @@
     if(p<0) return {cls:'down',txt:'▼ '+Math.abs(p)+'% vs anterior'};
     return {cls:'flat',txt:'= igual'};
   }
-  const esUSD = q => (q.moneda||'').toUpperCase()==='USD';
+  const esUSD = q => q.tipo!=='remod' && q.tipo!=='general' && q.tipo!==undefined ? false : (q.moneda||'').toUpperCase()==='USD';
+  /* planos guarda siempre el total en RD$ (aunque se muestre en USD) */
   function sumaMoneda(arr){ let dop=0, usd=0; arr.forEach(q=>{ const t=Number(q.total||0); if(esUSD(q)) usd+=t; else dop+=t; }); return {dop,usd}; }
   const usdNota = m => m.usd>0 ? `<div class="kpi-d flat">+ US$ ${fmtRD(m.usd)}</div>` : '';
   // ganancia directa (guardada en cada cotización al guardarla)
@@ -813,12 +831,12 @@
     const dopRows=rows.filter(q=>!esUSD(q));
     const ticket = dopRows.length? Math.round(cot.dop/dopRows.length) : null;
     const now=new Date(); let delta=null;
-    if(dashPeriod==='mes') delta=pctDelta(cot.dop, montoMes(now.getFullYear(), now.getMonth()-1<0?now.getMonth()+11:now.getMonth()-1));
+    if(dashPeriod==='mes') delta=pctDelta(cot.dop, montoMes(new Date(now.getFullYear(),now.getMonth()-1,1).getFullYear(), new Date(now.getFullYear(),now.getMonth()-1,1).getMonth()));
     else if(dashPeriod==='mespasado'){ const b=new Date(now.getFullYear(),now.getMonth()-1,1), pv=new Date(b.getFullYear(),b.getMonth()-1,1); delta=pctDelta(cot.dop, montoMes(pv.getFullYear(),pv.getMonth())); }
     else if(dashPeriod==='ano') delta=pctDelta(cot.dop, montoAno(now.getFullYear()-1));
     else if(dashPeriod==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number), pv=new Date(y,m-2,1); delta=pctDelta(cot.dop, montoMes(pv.getFullYear(),pv.getMonth())); }
     const dHTML = (delta? `<div class="kpi-d ${delta.cls}">${delta.txt}</div>`:'') + usdNota(cot);
-    const card=(l,v,extra='')=>`<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${extra}</div>`;
+    const card=(l,v,extra='')=>`<div class="kpi${/^(Mi ganancia|De terceros|Cobrado|Por cobrar)/.test(l)?' fin':''}"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${extra}</div>`;
     const gs=ganSum(accMes);
     $('kpi-grid').innerHTML =
       card('Cotizado', `<span class="cur">RD$</span>${fmtRD(cot.dop)}`, dHTML)+
@@ -828,7 +846,9 @@
       card('Ticket prom.', ticket==null?'—':`<span class="cur">RD$</span>${fmtRD(ticket)}`, '<div class="kpi-d flat">por cotización</div>')+
       card('Tasa de cierre', tasa==null?'—':tasa+'%', `<div class="kpi-d flat">${acc.length}/${sent} enviadas</div>`)+
       card('Mi ganancia', `<span class="cur">RD$</span>${fmtRD(gs.propio)}`, `<div class="kpi-d up">de ${accMes.length} aceptada(s)</div>`+(gs.sin?`<div class="kpi-d down">${gs.sin} sin desglose</div>`:''))+
-      card('De terceros', `<span class="cur">RD$</span>${fmtRD(gs.tercero)}`, '<div class="kpi-d flat">no es ganancia tuya</div>');
+      card('De terceros', `<span class="cur">RD$</span>${fmtRD(gs.tercero)}`, '<div class="kpi-d flat">no es ganancia tuya</div>')+
+      card('Cobrado en el período', `<span class="cur">RD$</span>${fmtRD(cobradoPeriodo())}`, '<div class="kpi-d flat">pagos recibidos</div>')+
+      card('Por cobrar', `<span class="cur">RD$</span>${fmtRD(porCobrarTotal().monto)}`, `<div class="kpi-d ${porCobrarTotal().n?'down':'flat'}">${porCobrarTotal().n} aceptada(s) con saldo</div>`);
     renderAlerta();
     renderChart();
   }
@@ -961,7 +981,7 @@
     const cont=$('dash-list');
     if(!rows.length){ cont.innerHTML='<div class="dash-empty">No hay cotizaciones en este período.</div>'; return; }
     const ar=c=> col===c?`<span class="ar">${dir==='asc'?'▲':'▼'}</span>`:'';
-    const head=`<thead><tr><th data-c="numero">N.º${ar('numero')}</th><th data-c="cliente_nombre">Cliente${ar('cliente_nombre')}</th><th data-c="proyecto" class="hidem">Proyecto${ar('proyecto')}</th><th data-c="estado">Estado${ar('estado')}</th><th data-c="creado_por" class="hidem">Por${ar('creado_por')}</th><th data-c="total" class="num">Monto${ar('total')}</th><th class="num">Gané</th><th data-c="created_at" class="hidem">Fecha${ar('created_at')}</th></tr></thead>`;
+    const head=`<thead><tr><th data-c="numero">N.º${ar('numero')}</th><th data-c="cliente_nombre">Cliente${ar('cliente_nombre')}</th><th data-c="proyecto" class="hidem">Proyecto${ar('proyecto')}</th><th data-c="estado">Estado${ar('estado')}</th><th data-c="creado_por" class="hidem">Por${ar('creado_por')}</th><th data-c="total" class="num">Monto${ar('total')}</th><th class="num fin">Gané</th><th class="num fin">Cobrado</th><th data-c="created_at" class="hidem">Fecha${ar('created_at')}</th></tr></thead>`;
     const ML=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
     const body=rows.map(q=>{
       const fecha=q.created_at?new Date(q.created_at).toLocaleDateString('es-DO',(dashPeriod==='todo'||dashPeriod==='ano')?{day:'2-digit',month:'short',year:'numeric'}:{day:'2-digit',month:'short'}):'';
@@ -973,14 +993,65 @@
           acBadge=`<span class="venc info" title="Cotizada ${ML[dc.getMonth()]} · aceptada ${ML[da.getMonth()]}">cot. ${ML[dc.getMonth()]} · acept. ${ML[da.getMonth()]}</span>`;
         }
       }
+      const acEdit=q.estado==='aceptada'?`<span class="venc info" data-fecha="${q.id}" style="cursor:pointer" title="Cambiar fecha de aceptación">${q.aceptada_at?'':'~ '}acept. ${new Date(q.aceptada_at||q.created_at).toLocaleDateString('es-DO',{day:'2-digit',month:'short'})} ✎</span>`:'';
+      const pg=pagosSum(q), cobCell=q.estado==='aceptada'?`<button class="venc info" data-pay="${q.id}" style="cursor:pointer;border:none" title="Registrar / ver pagos">RD$ ${fmtRD(pg)} / ${fmtRD(q.total)}${pg>=Number(q.total||0)&&pg>0?' ✓':''}</button>`:'<small>—</small>';
       const sel=`<select class="estado-sel b-${q.estado}" data-id="${q.id}">${ESTADOS.map(e=>`<option value="${e}" ${e===q.estado?'selected':''}>${e}</option>`).join('')}</select>`;
-      return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}" data-tipo="${q.tipo}"><td class="dt-num">${q.numero||'—'} ${q.tipo==='remod'?'<span class="venc info">rem</span>':''}${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel}${acBadge?'<div style="margin-top:4px">'+acBadge+'</div>':''}</td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="gan-c">${q.estado==='aceptada'&&q.tipo==='planos'?(hasGan(q)?(dashPeriod!=='todo'&&!inPeriodAceptada(q,dashPeriod)&&q.aceptada_at?'<small>RD$ '+fmtRD(q.ganancia.propio)+' · en '+ML[new Date(q.aceptada_at).getMonth()]+'</small>':'RD$ '+fmtRD(q.ganancia.propio)):'<small>sin desglose</small>'):'<small>—</small>'}</td><td class="hidem">${fecha}</td></tr>`;
+      return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}" data-tipo="${q.tipo}"><td class="dt-num">${q.numero||'—'} ${q.tipo==='remod'?'<span class="venc info">rem</span>':''}${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel}<div style="margin-top:4px">${acBadge}${acEdit}</div></td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="gan-c fin">${q.estado==='aceptada'&&q.tipo==='planos'?(hasGan(q)?(dashPeriod!=='todo'&&!inPeriodAceptada(q,dashPeriod)&&q.aceptada_at?'<small>RD$ '+fmtRD(q.ganancia.propio)+' · en '+ML[new Date(q.aceptada_at).getMonth()]+'</small>':'RD$ '+fmtRD(q.ganancia.propio)):'<small>sin desglose</small>'):'<small>—</small>'}</td><td class="num fin">${cobCell}</td><td class="hidem">${fecha}</td></tr>`;
     }).join('');
     cont.innerHTML=`<div class="table-wrap"><table class="dt">${head}<tbody>${body}</tbody></table></div>`;
     cont.querySelectorAll('th[data-c]').forEach(th=>th.addEventListener('click',()=>{ const c=th.dataset.c; if(dashSort.col===c) dashSort.dir=dashSort.dir==='asc'?'desc':'asc'; else dashSort={col:c,dir:(c==='total'||c==='created_at')?'desc':'asc'}; renderDashTable(); }));
     cont.querySelectorAll('.estado-sel').forEach(sel=>{ sel.addEventListener('click',e=>e.stopPropagation()); sel.addEventListener('change',e=>{ e.stopPropagation(); cambiarEstado(sel.dataset.id, sel.value); }); });
-    cont.querySelectorAll('.dt-row').forEach(el=>el.addEventListener('click',()=>abrirCotiz(el.dataset.tipo,el.dataset.open)));
+    cont.querySelectorAll('.dt-row').forEach(el=>el.addEventListener('click',e=>{ const pb=e.target.closest('[data-pay]'); if(pb){ e.stopPropagation(); abrirPagos(pb.dataset.pay); return; } const fb=e.target.closest('[data-fecha]'); if(fb){ e.stopPropagation(); editarFecha(fb.dataset.fecha); return; } abrirCotiz(el.dataset.tipo,el.dataset.open); }));
   }
+    /* ---- PAGOS, FECHA DE ACEPTACIÓN, RESPALDO ---- */
+    const pagosOf=q=>Array.isArray(q.pagos)?q.pagos:[];
+    const pagosSum=q=>pagosOf(q).reduce((s,p)=>s+(Number(p.m)||0),0);
+    function cobradoPeriodo(){ let t=0; dashData.forEach(q=>pagosOf(q).forEach(p=>{ if(p.f&&inPeriod({created_at:p.f+'T12:00:00'},dashPeriod)) t+=Number(p.m)||0; })); return t; }
+    function porCobrarTotal(){ let monto=0,n=0; dashData.forEach(q=>{ if(q.estado!=='aceptada'||esUSD(q)) return; const r=Number(q.total||0)-pagosSum(q); if(r>0.5){ monto+=r; n++; } }); return {monto,n}; }
+    let pgId=null;
+    function pintarPagos(){
+      const q=dashData.find(x=>String(x.id)===String(pgId)); if(!q) return;
+      const L=pagosOf(q), tot=Number(q.total||0), pg=pagosSum(q);
+      $('pg-body').innerHTML='<div class="pg-t">'+escH(q.numero||'')+' · '+escH(q.cliente_nombre||'')+'</div><div class="pg-s">Total RD$ '+fmtRD(tot)+' · Cobrado RD$ '+fmtRD(pg)+' · <b>Falta RD$ '+fmtRD(Math.max(0,tot-pg))+'</b></div>'+
+        (L.length?L.map((p,i)=>'<div class="pg-r"><span>'+escH(p.f||'')+(p.n?' · '+escH(p.n):'')+'</span><b>RD$ '+fmtRD(p.m)+'</b><button data-del="'+i+'">✕</button></div>').join(''):'<div class="pg-s">Sin pagos registrados.</div>')+
+        '<div class="pg-add"><input id="pg-m" type="number" min="0" placeholder="Monto RD$"><input id="pg-f" type="date" value="'+new Date().toISOString().slice(0,10)+'"><input id="pg-n" type="text" placeholder="Nota (ej. avance 50%)"><button id="pg-ok">Agregar pago</button></div>';
+    }
+    async function guardarPagos(q,list){
+      const {data:row,error}=await sb.from('cotizaciones').select('data').eq('id',q.id).single(); if(error) throw error;
+      const nd=Object.assign({}, (row&&row.data&&typeof row.data==='object')?row.data:{}, {pagos:list});
+      const r=await sb.from('cotizaciones').update({data:nd}).eq('id',q.id); if(r.error) throw r.error; q.pagos=list;
+    }
+    function abrirPagos(id){ pgId=id; pintarPagos(); $('pg-modal').classList.add('show'); }
+    async function editarFecha(id){
+      const q=dashData.find(x=>String(x.id)===String(id)); if(!q) return;
+      const cur=new Date(q.aceptada_at||q.created_at).toISOString().slice(0,10);
+      const v=prompt('Fecha en que se aceptó esta cotización (AAAA-MM-DD):',cur); if(!v) return;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(v.trim())||isNaN(new Date(v.trim()+'T12:00:00'))){ toast('Fecha no válida',false); return; }
+      const iso=new Date(v.trim()+'T12:00:00').toISOString();
+      const {error}=await sb.from('cotizaciones').update({aceptada_at:iso}).eq('id',q.id);
+      if(error){ toast('No se pudo guardar',false); return; } q.aceptada_at=iso; renderDashboard(); toast('Fecha actualizada');
+    }
+    async function respaldo(){
+      toast('Preparando respaldo…');
+      try{
+        const [c,q]=await Promise.all([sb.from('clientes').select('*'),sb.from('cotizaciones').select('*')]);
+        if(c.error||q.error) throw new Error('lectura');
+        const blob=new Blob([JSON.stringify({fecha:new Date().toISOString(),clientes:c.data,cotizaciones:q.data},null,1)],{type:'application/json'});
+        const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Respaldo Laios '+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+        toast('Respaldo descargado');
+      }catch(e){ console.error(e); toast('No se pudo hacer el respaldo',false); }
+    }
+    function wirePagos(){
+      $('pg-modal').addEventListener('click',async e=>{
+        if(e.target.id==='pg-modal'||e.target.closest('#pg-close')){ $('pg-modal').classList.remove('show'); renderDashboard(); return; }
+        const q=dashData.find(x=>String(x.id)===String(pgId)); if(!q) return;
+        try{
+          if(e.target.id==='pg-ok'){ const m=Number($('pg-m').value); if(!(m>0)){ toast('Escribe el monto',false); return; } await guardarPagos(q,pagosOf(q).concat([{f:$('pg-f').value||new Date().toISOString().slice(0,10),m:m,n:$('pg-n').value.trim()}])); pintarPagos(); toast('Pago registrado'); }
+          const d=e.target.closest('[data-del]'); if(d&&confirm('¿Quitar este pago?')){ const L=pagosOf(q).slice(); L.splice(Number(d.dataset.del),1); await guardarPagos(q,L); pintarPagos(); }
+        }catch(err){ console.error(err); toast('No se pudo guardar el pago',false); }
+      });
+    }
+    wirePagos();
     function wire(){
   $('dash-filters').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashFilter=b.dataset.f; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashTable(); });
   $('period-seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashPeriod=b.dataset.p; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashboard(); });
@@ -998,6 +1069,7 @@
 
 
       $('btn-estado').addEventListener('click',abrirEstado);
+      $('btn-respaldo').addEventListener('click',respaldo);
       $('btn-recalc').addEventListener('click',()=>abrirModulo('planos',null,'recalc'));
     }
     function render(){ dashData=allQuotes; if(!built) build(); renderDashboard(); }
