@@ -514,7 +514,7 @@
     <div class="dash-alert" id="dash-alert" style="display:none"></div>
     <div class="kpi-grid" id="kpi-grid"></div>
     <div class="cb"><div class="cb-head"><span>Cotizado por mes</span><span class="cb-sub">últimos 12 meses · toca un mes para verlo</span></div><div id="bar-chart" class="bars"></div></div>
-    <div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>
+    <div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-est" id="btn-recalc" style="display:none"></button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>
     <div class="dash-sum" id="dash-sum"></div>
     <div class="dash-filters" id="dash-filters">
       <button class="active" data-f="todas">Todas</button>
@@ -1542,7 +1542,30 @@
     const acc=dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod)), gs=ganSum(acc);
     el.innerHTML=`<span><b>${rows.length}</b> cotización(es) hechas · <b>RD$ ${fmtRD(cot.dop)}</b>${cot.usd>0?' + US$ '+fmtRD(cot.usd):''}</span><span><b>${acc.length}</b> aceptada(s) en el período · ganancia directa <b class="gan">RD$ ${fmtRD(gs.propio)}</b>${gs.sin?` <small>(${gs.sin} sin desglose)</small>`:''}</span>`;
   }
-  function renderDashboard(){ buildMonthSel(); renderResumen(); renderResumenMes(); renderDashTable(); }
+  function pendGan(){ return dashData.filter(q=>!hasGan(q)); }
+  function updRecalcBtn(){ const b=$('btn-recalc'); if(!b) return; const n=pendGan().length; b.style.display=n?'':'none'; b.textContent='Calcular ganancia de '+n+' guardada(s)'; }
+  async function recalcGanancias(){
+    const pend=pendGan(); if(!pend.length||!sb) return;
+    if(!confirm('Se calculará tu ganancia de '+pend.length+' cotización(es) guardada(s) usando sus datos guardados (Estructural y Eléctrico como terceros). Solo se agrega el campo de ganancia; no cambia precios ni estados. ¿Continuar?')) return;
+    const btn=$('btn-recalc'); btn.disabled=true; let ok=0, fail=0;
+    for(let i=0;i<pend.length;i++){
+      const q=pend[i]; btn.textContent='Calculando '+(i+1)+'/'+pend.length+'…';
+      try{
+        const {data:row,error}=await sb.from('cotizaciones').select('data').eq('id',q.id).single();
+        if(error||!row||!row.data||typeof row.data!=='object') throw new Error('sin data');
+        restore(row.data);
+        const g=Object.assign({},state.gan);
+        const nd=Object.assign({},row.data,{ganancia:g,terceros:Object.assign({},state.terceros)});
+        const r=await sb.from('cotizaciones').update({data:nd}).eq('id',q.id);
+        if(r.error) throw r.error;
+        q.ganancia=g; ok++;
+      }catch(e){ fail++; }
+    }
+    restore(DEFAULT_SNAP()); cargarTarifasBase();
+    btn.disabled=false; renderDashboard();
+    toast(ok+' calculada(s)'+(fail?' · '+fail+' con error':''), !fail);
+  }
+  function renderDashboard(){ buildMonthSel(); renderResumen(); renderResumenMes(); renderDashTable(); updRecalcBtn(); }
   function inPeriod(q,p){
     if(p==='todo') return true;
     const d=q.created_at?new Date(q.created_at):null; if(!d) return false;
@@ -1555,8 +1578,8 @@
   }
   const periodRows=()=>dashData.filter(q=>inPeriod(q,dashPeriod));
   function inPeriodAceptada(q,p){
-    if(p==='todo') return !!q.aceptada_at;
-    const d=q.aceptada_at?new Date(q.aceptada_at):null; if(!d) return false;
+    if(p==='todo') return true;
+    const ad=q.aceptada_at||q.created_at, d=ad?new Date(ad):null; if(!d) return false;
     const now=new Date();
     if(p==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return d.getFullYear()===y&&d.getMonth()===m-1; }
     if(p==='mes') return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
@@ -1670,6 +1693,7 @@
     }catch(e){ console.error(e); toast('No se pudo generar el Excel', false); }
   }
   $('btn-estado').addEventListener('click',abrirEstado);
+  $('btn-recalc').addEventListener('click',recalcGanancias);
   $('est-close').addEventListener('click',()=>$('est-modal').classList.remove('show'));
   $('est-pdf').addEventListener('click',estadoPDF);
   $('est-xls').addEventListener('click',estadoExcel);
@@ -1898,7 +1922,11 @@
     done = true; clearInterval(iv);
     try {
       var openId = p.get('open');
-      if (openId) {
+      if (p.get('recalc') === '1') {
+        var nd = document.getElementById('nav-dash'); if (nd) nd.click();
+        var st2 = document.createElement('style'); st2.textContent='#topbar{display:none !important;}#dashboard-view{display:block !important;}'; document.head.appendChild(st2);
+        setTimeout(function(){ var rb=document.getElementById('btn-recalc'); if(rb && rb.style.display!=='none') rb.click(); }, 2500);
+      } else if (openId) {
         if (typeof abrirCotizacion === 'function') abrirCotizacion(openId);
         else { var nc = document.getElementById('nav-cot'); if (nc) nc.click(); }
       } else {
