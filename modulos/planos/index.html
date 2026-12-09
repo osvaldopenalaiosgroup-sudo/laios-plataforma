@@ -175,6 +175,7 @@
   /* servicios de terceros + ganancia directa (uso interno) */
   .ter-btn{flex:none;font-family:'IBM Plex Mono';font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid rgba(193,187,170,.35);background:transparent;color:var(--bone);opacity:.55;cursor:pointer;}
   .ter-btn:hover{opacity:.9;}
+  .ter-btn.lock{opacity:1;cursor:default;}
   .ter-btn.on{opacity:1;background:rgba(221,161,27,.18);border-color:rgba(221,161,27,.6);color:var(--gold);}
   .gan-box{margin:14px 0 4px;padding:12px 14px;border-radius:10px;background:rgba(221,161,27,.10);border:1px solid rgba(221,161,27,.3);}
   .gan-box .gt{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);}
@@ -329,6 +330,17 @@
   .dash-head h1{font-family:'Anton';font-size:24px;text-transform:uppercase;color:var(--ink);letter-spacing:.02em;}
   .dash-new{background:var(--gold);color:var(--teal);border:none;border-radius:999px;padding:10px 16px;font-family:'IBM Plex Mono';font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;}
   .dash-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .period-row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .period-row .period-seg{margin-bottom:0;}
+  .month-sel{font-family:'IBM Plex Mono';font-size:11px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:9px 14px;cursor:pointer;outline:none;}
+  .month-sel.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .dash-sum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:2px 0 12px;font-family:'IBM Plex Mono';font-size:11px;color:var(--gray);}
+  .dash-sum b{color:var(--ink);font-weight:600;} .dash-sum .gan{color:#2e7d32;}
+  .bar-col{cursor:pointer;}
+  .bar.sel{background:var(--gold);}
+  td.gan-c{font-family:'IBM Plex Mono';font-weight:600;font-size:12px;color:#2e7d32;white-space:nowrap;text-align:right;}
+  .table-wrap{overflow-x:auto;}
+  td.gan-c small{color:var(--gray-2);font-weight:400;}
   .period-seg{display:inline-flex;background:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:3px;margin-bottom:14px;flex-wrap:wrap;}
   .period-seg button{font-family:'IBM Plex Mono';font-size:11px;font-weight:600;border:none;background:transparent;color:var(--ink);padding:7px 13px;border-radius:999px;cursor:pointer;}
   .period-seg button.active{background:var(--ink);color:var(--paper);}
@@ -492,16 +504,18 @@
       <h1>Resumen</h1>
       <button class="dash-new" id="btn-nueva">+ Nueva</button>
     </div>
-    <div class="period-seg" id="period-seg">
+    <div class="period-row"><div class="period-seg" id="period-seg">
       <button data-p="mes" class="active">Este mes</button>
       <button data-p="mespasado">Mes pasado</button>
       <button data-p="ano">Este año</button>
       <button data-p="todo">Todo</button>
     </div>
+    <select id="month-sel" class="month-sel" aria-label="Elegir mes"></select></div>
     <div class="dash-alert" id="dash-alert" style="display:none"></div>
     <div class="kpi-grid" id="kpi-grid"></div>
-    <div class="cb"><div class="cb-head"><span>Cotizado por mes</span><span class="cb-sub">últimos 6 meses</span></div><div id="bar-chart" class="bars"></div></div>
+    <div class="cb"><div class="cb-head"><span>Cotizado por mes</span><span class="cb-sub">últimos 12 meses · toca un mes para verlo</span></div><div id="bar-chart" class="bars"></div></div>
     <div class="sec-h2 sec-h2-row"><span>Cotizaciones del período</span><button class="btn-est" id="btn-estado">Estado de cuenta</button><button class="btn-venc" id="btn-venc" style="display:none"></button></div>
+    <div class="dash-sum" id="dash-sum"></div>
     <div class="dash-filters" id="dash-filters">
       <button class="active" data-f="todas">Todas</button>
       <button data-f="borrador">Borrador</button>
@@ -855,6 +869,7 @@
     $('doc-closing').textContent=d.closing; $('sig-aprobado').textContent=d.aprobado; $('sig-fecha').textContent=d.fechaAccept;
     render(); renderProcess();
   }
+  const TER_FIJOS=['est','elec'];   // estructural y eléctrico: siempre de terceros
   const num = id => parseFloat($(id).value)||0;
   const setSwitch = (el,on)=>{ el.classList.toggle('on',on); el.setAttribute('aria-checked', on?'true':'false'); };
 
@@ -996,6 +1011,7 @@
     const svc=(code,title,sub,rows,cap)=>`<div class="svc"><div class="svc-n">${code}</div><div class="svc-body"><div class="svc-title">${title}</div>${cap?`<span class="svc-cap">${cap}</span>`:''}${rows?`<div class="svc-rows">${rows}</div>`:''}</div><div class="svc-price">${fmt(sub)}</div></div>`;
 
     let n=0, subtotal=0, html='', del='', gProp=0, gTerc=0;
+    TER_FIJOS.forEach(k=>state.terceros[k]=true);
     state.serviceOrder.forEach(key=>{
       if(!state.services[key]) return;
       const d=computed[key]; if(!d) return;
@@ -1086,8 +1102,8 @@
     state.serviceOrder.forEach((key,idx)=>{
       const on=!!state.services[key];
       const row=document.createElement('div'); row.className='ctl-row'; row.dataset.key=key;
-      row.innerHTML=reorderBtns()+`<button type="button" class="switch svc-sw ${on?'on':''}" role="switch" aria-checked="${on}"><span>${SVC_LABEL[key]}</span><span class="track"></span></button><button type="button" class="ter-btn ${state.terceros[key]?'on':''}" title="El precio de este servicio es de otro profesional (no es ganancia tuya)" aria-pressed="${!!state.terceros[key]}">Tercero</button>`;
-      row.querySelector('.ter-btn').addEventListener('click',e=>{ state.terceros[key]=!state.terceros[key]; e.currentTarget.classList.toggle('on',state.terceros[key]); e.currentTarget.setAttribute('aria-pressed',!!state.terceros[key]); render(); });
+      row.innerHTML=reorderBtns()+`<button type="button" class="switch svc-sw ${on?'on':''}" role="switch" aria-checked="${on}"><span>${SVC_LABEL[key]}</span><span class="track"></span></button><button type="button" class="ter-btn ${(state.terceros[key]||TER_FIJOS.includes(key))?'on':''} ${TER_FIJOS.includes(key)?'lock':''}" title="${TER_FIJOS.includes(key)?'Siempre de tercero (no es ganancia tuya)':'El precio de este servicio es de otro profesional (no es ganancia tuya)'}" aria-pressed="${!!(state.terceros[key]||TER_FIJOS.includes(key))}">Tercero${TER_FIJOS.includes(key)?' ·':''}</button>`;
+      row.querySelector('.ter-btn').addEventListener('click',e=>{ if(TER_FIJOS.includes(key)) return; state.terceros[key]=!state.terceros[key]; e.currentTarget.classList.toggle('on',state.terceros[key]); e.currentTarget.setAttribute('aria-pressed',!!state.terceros[key]); render(); });
       row.querySelector('.svc-sw').addEventListener('click',e=>{
         state.services[key]=!state.services[key]; setSwitch(e.currentTarget,state.services[key]);
         const ps=document.getElementById('sub-piscina'); if(key==='est'&&ps) ps.style.display=state.services[key]?'flex':'none';
@@ -1196,7 +1212,7 @@
   catch(e){ console.error('Supabase no cargó:', e); }
 
   let currentQuoteId = null, currentClienteId = null, currentEstado = 'borrador', currentUserEmail = '', currentUserId = '';
-  let clientesCache = [], dashData = [], dashFilter = 'todas', dashPeriod = 'mes', dashSort = {col:'created_at',dir:'desc'};
+  let clientesCache = [], dashData = [], dashFilter = 'todas', dashPeriod = 'mes', dashMonth = null, dashSort = {col:'created_at',dir:'desc'};
   let ncfSerie = 'B01', ncfSiguiente = 12;
   const nextNCF = ()=> ncfSerie + String(ncfSiguiente).padStart(8,'0');
   const ncfSeq = s => { const d=String(s||'').replace(/\D/g,''); return parseInt(d.slice(-8)||'0',10); };
@@ -1444,7 +1460,7 @@
     currentClienteId=s.cliente_id||null;
     state.niveles=s.niveles; state.metrajeMode=s.metrajeMode; state.areaUniforme=s.areaUniforme; state.areas=(s.areas||[]).slice();
     state.piscina=s.piscina; state.itbis=s.itbis; state.showDetail=s.showDetail; state.cur=s.cur;
-    state.serviceOrder=s.serviceOrder.slice(); state.renderQty=(s.renderQty!=null?s.renderQty:1); state.paisajeM2=(s.paisajeM2!=null?s.paisajeM2:100); state.notes=s.notas||''; $('i-notas').value=state.notes; state.terceros=Object.assign({},s.terceros); state.services=Object.assign({},s.services); state.process=s.process.map(p=>Object.assign({},p));
+    state.serviceOrder=s.serviceOrder.slice(); state.renderQty=(s.renderQty!=null?s.renderQty:1); state.paisajeM2=(s.paisajeM2!=null?s.paisajeM2:100); state.notes=s.notas||''; $('i-notas').value=state.notes; state.terceros=Object.assign({},s.terceros); TER_FIJOS.forEach(k=>state.terceros[k]=true); state.services=Object.assign({},s.services); state.process=s.process.map(p=>Object.assign({},p));
     $('i-area-uniforme').value=state.areaUniforme; $('lvl-count').textContent=state.niveles;
     setSwitch($('sw-itbis'),state.itbis); setSwitch($('sw-detail'),state.showDetail);
     document.querySelectorAll('#curSeg button').forEach(b=>{const on=b.dataset.cur===state.cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
@@ -1509,11 +1525,29 @@
       dashData=data||[]; renderDashboard();
     }catch(e){ cont.innerHTML='<div class="dash-empty">Error de conexión.</div>'; }
   }
-  function renderDashboard(){ renderResumen(); renderDashTable(); }
+  function buildMonthSel(){
+    const sel=$('month-sel'); if(!sel) return;
+    const ML=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const now=new Date(); let min=new Date(now.getFullYear(),now.getMonth(),1);
+    dashData.forEach(q=>{ const d=q.created_at?new Date(q.created_at):null; if(d&&d<min) min=new Date(d.getFullYear(),d.getMonth(),1); });
+    let opts='<option value="">Elegir mes…</option>', y=now.getFullYear(), m=now.getMonth(), n=0;
+    while((y>min.getFullYear()||(y===min.getFullYear()&&m>=min.getMonth())) && n<48){
+      const v=y+'-'+String(m+1).padStart(2,'0'); opts+=`<option value="${v}">${ML[m]} ${y}</option>`; m--; if(m<0){m=11;y--;} n++;
+    }
+    sel.innerHTML=opts; const on=dashPeriod==='sel'&&dashMonth; sel.value=on?dashMonth:''; sel.classList.toggle('active',!!on);
+  }
+  function renderResumenMes(){
+    const el=$('dash-sum'); if(!el) return;
+    const rows=periodRows(), cot=sumaMoneda(rows);
+    const acc=dashData.filter(q=>q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod)), gs=ganSum(acc);
+    el.innerHTML=`<span><b>${rows.length}</b> cotización(es) hechas · <b>RD$ ${fmtRD(cot.dop)}</b>${cot.usd>0?' + US$ '+fmtRD(cot.usd):''}</span><span><b>${acc.length}</b> aceptada(s) en el período · ganancia directa <b class="gan">RD$ ${fmtRD(gs.propio)}</b>${gs.sin?` <small>(${gs.sin} sin desglose)</small>`:''}</span>`;
+  }
+  function renderDashboard(){ buildMonthSel(); renderResumen(); renderResumenMes(); renderDashTable(); }
   function inPeriod(q,p){
     if(p==='todo') return true;
     const d=q.created_at?new Date(q.created_at):null; if(!d) return false;
     const now=new Date();
+    if(p==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return d.getFullYear()===y&&d.getMonth()===m-1; }
     if(p==='mes') return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
     if(p==='mespasado'){ const m=new Date(now.getFullYear(),now.getMonth()-1,1); return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth(); }
     if(p==='ano') return d.getFullYear()===now.getFullYear();
@@ -1524,6 +1558,7 @@
     if(p==='todo') return !!q.aceptada_at;
     const d=q.aceptada_at?new Date(q.aceptada_at):null; if(!d) return false;
     const now=new Date();
+    if(p==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return d.getFullYear()===y&&d.getMonth()===m-1; }
     if(p==='mes') return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
     if(p==='mespasado'){ const m=new Date(now.getFullYear(),now.getMonth()-1,1); return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth(); }
     if(p==='ano') return d.getFullYear()===now.getFullYear();
@@ -1562,6 +1597,7 @@
     if(dashPeriod==='mes') delta=pctDelta(cot.dop, montoMes(now.getFullYear(), now.getMonth()-1<0?now.getMonth()+11:now.getMonth()-1));
     else if(dashPeriod==='mespasado'){ const b=new Date(now.getFullYear(),now.getMonth()-1,1), pv=new Date(b.getFullYear(),b.getMonth()-1,1); delta=pctDelta(cot.dop, montoMes(pv.getFullYear(),pv.getMonth())); }
     else if(dashPeriod==='ano') delta=pctDelta(cot.dop, montoAno(now.getFullYear()-1));
+    else if(dashPeriod==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number), pv=new Date(y,m-2,1); delta=pctDelta(cot.dop, montoMes(pv.getFullYear(),pv.getMonth())); }
     const dHTML = (delta? `<div class="kpi-d ${delta.cls}">${delta.txt}</div>`:'') + usdNota(cot);
     const card=(l,v,extra='')=>`<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${extra}</div>`;
     const gs=ganSum(accMes);
@@ -1583,6 +1619,7 @@
     const now=new Date(), mes=d=>d.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
     if(dashPeriod==='mes') return mes(now);
     if(dashPeriod==='mespasado') return mes(new Date(now.getFullYear(),now.getMonth()-1,1));
+    if(dashPeriod==='sel'&&dashMonth){ const [y,m]=dashMonth.split('-').map(Number); return mes(new Date(y,m-1,1)); }
     if(dashPeriod==='ano') return 'Año '+now.getFullYear();
     return 'Todo el historial';
   }
@@ -1652,12 +1689,13 @@
   }
   function renderChart(){
     const now=new Date(), ML=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], data=[];
-    for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); data.push({d, monto:montoMes(d.getFullYear(),d.getMonth())}); }
+    for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); data.push({d, monto:montoMes(d.getFullYear(),d.getMonth())}); }
     const max=Math.max(1,...data.map(x=>x.monto));
     $('bar-chart').innerHTML=data.map(x=>{
       const h=Math.max(2,Math.round(x.monto/max*112));
-      const cur=x.d.getFullYear()===now.getFullYear()&&x.d.getMonth()===now.getMonth();
-      return `<div class="bar-col"><div class="bar-val">RD$ ${fmtRD(x.monto)}</div><div class="bar ${cur?'cur':''}" style="height:${h}px"></div><div class="bar-lbl">${ML[x.d.getMonth()]}</div></div>`;
+      const ym=x.d.getFullYear()+'-'+String(x.d.getMonth()+1).padStart(2,'0');
+      const cur= dashPeriod==='sel' ? ym===dashMonth : (x.d.getFullYear()===now.getFullYear()&&x.d.getMonth()===now.getMonth());
+      return `<div class="bar-col" data-ym="${ym}" title="Ver ${ML[x.d.getMonth()]} ${x.d.getFullYear()}"><div class="bar-val">RD$ ${fmtRD(x.monto)}</div><div class="bar ${cur?'cur':''}" style="height:${h}px"></div><div class="bar-lbl">${ML[x.d.getMonth()]}</div></div>`;
     }).join('');
   }
   function diasDesde(q){ if(!q.created_at) return null; return Math.floor((Date.now()-new Date(q.created_at).getTime())/86400000); }
@@ -1697,16 +1735,18 @@
     const pend=vencidasPendientes(); const vb=$('btn-venc');
     if(vb){ if(pend.length){ vb.style.display=''; vb.textContent='Marcar '+pend.length+' vencida'+(pend.length>1?'s':''); } else vb.style.display='none'; }
     let rows=periodRows();
+    // también las aceptadas en este período aunque se hayan cotizado antes (para que cuadre la ganancia)
+    if(dashPeriod!=='todo'){ dashData.forEach(q=>{ if(q.estado==='aceptada' && inPeriodAceptada(q,dashPeriod) && !rows.includes(q)) rows.push(q); }); }
     if(dashFilter!=='todas') rows=rows.filter(q=>q.estado===dashFilter);
     const {col,dir}=dashSort, mul=dir==='asc'?1:-1;
     rows=rows.slice().sort((a,b)=>{ let A=a[col],B=b[col]; if(col==='total'){A=+A||0;B=+B||0;} else {A=(A||'').toString().toLowerCase();B=(B||'').toString().toLowerCase();} return (A<B?-1:A>B?1:0)*mul; });
     const cont=$('dash-list');
     if(!rows.length){ cont.innerHTML='<div class="dash-empty">No hay cotizaciones en este período.</div>'; return; }
     const ar=c=> col===c?`<span class="ar">${dir==='asc'?'▲':'▼'}</span>`:'';
-    const head=`<thead><tr><th data-c="numero">N.º${ar('numero')}</th><th data-c="cliente_nombre">Cliente${ar('cliente_nombre')}</th><th data-c="proyecto" class="hidem">Proyecto${ar('proyecto')}</th><th data-c="estado">Estado${ar('estado')}</th><th data-c="creado_por" class="hidem">Por${ar('creado_por')}</th><th data-c="total" class="num">Monto${ar('total')}</th><th data-c="created_at" class="hidem">Fecha${ar('created_at')}</th></tr></thead>`;
+    const head=`<thead><tr><th data-c="numero">N.º${ar('numero')}</th><th data-c="cliente_nombre">Cliente${ar('cliente_nombre')}</th><th data-c="proyecto" class="hidem">Proyecto${ar('proyecto')}</th><th data-c="estado">Estado${ar('estado')}</th><th data-c="creado_por" class="hidem">Por${ar('creado_por')}</th><th data-c="total" class="num">Monto${ar('total')}</th><th class="num">Gané</th><th data-c="created_at" class="hidem">Fecha${ar('created_at')}</th></tr></thead>`;
     const ML=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
     const body=rows.map(q=>{
-      const fecha=q.created_at?new Date(q.created_at).toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'}):'';
+      const fecha=q.created_at?new Date(q.created_at).toLocaleDateString('es-DO',(dashPeriod==='todo'||dashPeriod==='ano')?{day:'2-digit',month:'short',year:'numeric'}:{day:'2-digit',month:'short'}):'';
       const v=vencInfo(q); const chip=v?`<span class="venc ${v.cls}">${v.txt}</span>`:'';
       let acBadge='';
       if(q.estado==='aceptada' && q.aceptada_at && q.created_at){
@@ -1716,7 +1756,7 @@
         }
       }
       const sel=`<select class="estado-sel b-${q.estado}" data-id="${q.id}">${ESTADOS.map(e=>`<option value="${e}" ${e===q.estado?'selected':''}>${e}</option>`).join('')}</select>`;
-      return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}"><td class="dt-num">${q.numero||'—'} ${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel} ${acBadge}</td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="hidem">${fecha}</td></tr>`;
+      return `<tr class="dt-row ${v&&v.cls==='over'?'overdue':''}" data-open="${q.id}"><td class="dt-num">${q.numero||'—'} ${chip}</td><td>${q.cliente_nombre||'—'}</td><td class="hidem">${q.proyecto||'—'}</td><td>${sel}${acBadge?'<div style="margin-top:4px">'+acBadge+'</div>':''}</td><td class="hidem">${porNombre(q.creado_por)}</td><td class="num">RD$ ${fmtRD(q.total)}</td><td class="gan-c">${q.estado==='aceptada'?(hasGan(q)?(dashPeriod!=='todo'&&!inPeriodAceptada(q,dashPeriod)&&q.aceptada_at?'<small>RD$ '+fmtRD(q.ganancia.propio)+' · en '+ML[new Date(q.aceptada_at).getMonth()]+'</small>':'RD$ '+fmtRD(q.ganancia.propio)):'<small>sin desglose</small>'):'<small>—</small>'}</td><td class="hidem">${fecha}</td></tr>`;
     }).join('');
     cont.innerHTML=`<div class="table-wrap"><table class="dt">${head}<tbody>${body}</tbody></table></div>`;
     cont.querySelectorAll('th[data-c]').forEach(th=>th.addEventListener('click',()=>{ const c=th.dataset.c; if(dashSort.col===c) dashSort.dir=dashSort.dir==='asc'?'desc':'asc'; else dashSort={col:c,dir:(c==='total'||c==='created_at')?'desc':'asc'}; renderDashTable(); }));
@@ -1772,6 +1812,9 @@
   $('estadoSeg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) setEstadoSeg(b.dataset.e); });
   $('dash-filters').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashFilter=b.dataset.f; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashTable(); });
   $('period-seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashPeriod=b.dataset.p; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashboard(); });
+  function elegirMes(ym){ dashPeriod='sel'; dashMonth=ym; document.querySelectorAll('#period-seg button').forEach(x=>x.classList.remove('active')); renderDashboard(); }
+  $('month-sel').addEventListener('change',e=>{ if(e.target.value) elegirMes(e.target.value); });
+  $('bar-chart').addEventListener('click',e=>{ const c=e.target.closest('[data-ym]'); if(c) elegirMes(c.dataset.ym); });
   $('dash-alert').addEventListener('click', ()=>{
     const hasVenc=periodRows().some(q=>q.estado==='vencida');
     dashFilter = hasVenc ? 'vencida' : 'enviada';
