@@ -206,6 +206,7 @@
   .est-note{margin-top:14px;font-size:10px;color:var(--gray);line-height:1.55;}
   .deliv-note{font-size:10.5px;color:var(--gray);line-height:1.55;margin-top:14px;max-width:6in;background:rgba(221,161,27,.07);border:1px solid rgba(221,161,27,.22);border-radius:10px;padding:11px 14px;text-wrap:pretty;}
 
+  .terms{list-style:none;margin:12px 0 0;padding:0;} .terms li{font-size:11.5px;line-height:1.5;color:var(--gray);padding:3px 0 3px 14px;position:relative;break-inside:avoid;page-break-inside:avoid;} .terms li:before{content:'';position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:var(--gold);}
   .closing{font-family:'Archivo';font-weight:600;font-size:15px;color:var(--ink);margin:26px 0 0;max-width:5.4in;text-wrap:balance;}
 
   /* bloque de aceptación: cierra y vuelve accionable la página */
@@ -751,9 +752,8 @@
           <div class="cond">
             <div class="ct" id="ct-pago">Forma de pago</div>
             <div class="pay">
-              <div class="pstep"><span contenteditable="true" spellcheck="false" id="pay1">Anticipo para iniciar</span><b contenteditable="true" spellcheck="false">50%</b></div>
-              <div class="pstep"><span contenteditable="true" spellcheck="false" id="pay2">Anteproyecto aprobado</span><b contenteditable="true" spellcheck="false">30%</b></div>
-              <div class="pstep"><span contenteditable="true" spellcheck="false" id="pay3">Entrega de planos sellados</span><b contenteditable="true" spellcheck="false">20%</b></div>
+              <div class="pstep"><span contenteditable="true" spellcheck="false" id="pay1">Anticipo para iniciar</span><b contenteditable="true" spellcheck="false">60%</b></div>
+              <div class="pstep"><span contenteditable="true" spellcheck="false" id="pay3">Entrega de planos sellados</span><b contenteditable="true" spellcheck="false">40%</b></div>
             </div>
           </div>
           <div class="cond">
@@ -762,13 +762,16 @@
           </div>
           <div class="cond">
             <div class="ct" id="ct-normativa">Normativa</div>
-            <div class="cb" id="cb-normativa">Cada plano se entrega conforme a la normativa vigente <strong>(R-021 / MOPC)</strong>, listo para tramitar permisos sin retrabajos. Todo lo anterior está incluido en el total; no se factura ningún cargo por separado.</div>
+            <div class="cb" id="cb-normativa">Cada plano se entrega conforme a la normativa vigente <strong>(R-021 / MOPC)</strong>, listo para tramitar permisos.</div>
           </div>
           <div class="cond">
             <div class="ct" id="ct-validez">Validez</div>
             <div class="cb" id="cb-validez">Esta propuesta es válida por <strong>15 días</strong> desde la fecha de emisión.</div>
           </div>
         </div>
+
+        <div class="sec-h" style="margin-top:24px;"><span class="st" id="sh-terminos">Términos y condiciones</span></div>
+        <ul class="terms" id="terms-list"></ul>
 
         <p class="closing" id="doc-closing">Aprobada esta propuesta, iniciamos de inmediato con el levantamiento y el anteproyecto.</p>
 
@@ -825,26 +828,30 @@
       hServicios:'Servicios', hEntregables:'Entregables', smTodo:'Todo incluido', hProceso:'Proceso', hCondiciones:'Condiciones', smPagoAlcance:'Pago · Alcance',
       partida:'partida', partidas:'partidas', notas:'Notas', capPA:'Partida alzada (PA)', etapa:'etapa', etapas:'etapas',
       subtotal:'Subtotal', descuento:'Descuento', itbis:'ITBIS (18%)', total:'Total', totalTag:'Inversión en diseño y planos técnicos',
-      ctPago:'Forma de pago', pay1:'Anticipo para iniciar', pay2:'Anteproyecto aprobado', pay3:'Entrega de planos sellados',
+      ctPago:'Forma de pago', pay1:'Anticipo para iniciar', pay3:'Entrega de planos sellados',
       ctAlcance:'Alcance y exclusiones', cbAlcanceTram:'<strong>Tramitación:</strong> cubre solo la gestión del proceso. No incluye impuestos ni tasas oficiales, que se liquidan ante las instituciones durante el trámite.', cbAlcanceBase:'<strong>No incluye:</strong> estudios de suelo, levantamiento topográfico, ni permisos ante instituciones distintas al Ayuntamiento, salvo acuerdo aparte.',
-      ctNormativa:'Normativa', cbNormativa:'Cada plano se entrega conforme a la normativa vigente <strong>(R-021 / MOPC)</strong>, listo para tramitar permisos sin retrabajos. Todo lo anterior está incluido en el total; no se factura ningún cargo por separado.',
+      ctNormativa:'Normativa', cbNormativa:'Cada plano se entrega conforme a la normativa vigente <strong>(R-021 / MOPC)</strong>, listo para tramitar permisos.',
       ctValidez:'Validez', cbValidez:'Esta propuesta es válida por <strong>15 días</strong> desde la fecha de emisión.',
+      terminosH:'Términos y condiciones',
+      terminos:['Se requiere un depósito del 60% del costo total para comenzar el proyecto.','El 40% restante debe pagarse en su totalidad antes de recibir los planos finales.','Se incluyen hasta cinco (5) revisiones del diseño arquitectónico. Una vez aprobada la propuesta, cualquier modificación posterior podrá estar sujeta a cargos adicionales.','Las modificaciones o adiciones, como cambios en la geometría original del proyecto, alteraciones de la distribución, adición o eliminación de espacios, o cualquier tarea no contemplada en esta propuesta, se considerarán trabajo adicional y generarán costos adicionales.','No se aceptarán reembolsos una vez iniciado el trabajo.','Cualquier pago realizado para iniciar el proyecto se considerará aceptación de los términos y condiciones aquí establecidos, incluso si no se proporciona la firma física.','Esta propuesta está sujeta a cambios después de la fecha de vencimiento indicada.'],
       closing:'Aprobada esta propuesta, iniciamos de inmediato con el levantamiento y el anteproyecto.', aprobado:'Aprobado por · Cliente', fechaAccept:'Fecha',
       svc:{levarq:'Levantamiento arquitectónico',arq:'Diseño y planos arquitectónicos',levest:'Levantamiento estructural',est:'Diseño y planos estructurales',elec:'Diseño y planos eléctricos',san:'Diseño y planos sanitarios',interior:'Diseño de interiores',paisaje:'Diseño paisajístico',visor3d:'Visor 3D interactivo en línea',render:'Renders 3D',pap:'Papelería y entregables',tram:'Tramitación de permisos'},
-      deliv:{levarq:['Levantamiento arquitectónico del estado actual'],arq:['Diseño arquitectónico y juego de planos'],levest:['Levantamiento estructural del estado actual'],est:['Planos estructurales sellados'],elec:['Planos eléctricos'],san:['Planos sanitarios y pluviales'],interior:['Diseño de interiores: distribución, acabados y mobiliario'],paisaje:['Diseño paisajístico y planos de áreas exteriores'],visor3d:['Enlace a visor 3D interactivo (rotación y recorrido)'],render:['Renders 3D del proyecto'],pap:['Memoria y documentación técnica','Set impreso + archivos PDF/DWG'],tram:['Gestión de permisos ante Ayuntamiento']} },
+      deliv:{levarq:['Levantamiento arquitectónico del estado actual'],arq:['Diseño arquitectónico y juego de planos'],levest:['Levantamiento estructural del estado actual'],est:['Planos estructurales sellados'],elec:['Planos eléctricos'],san:['Planos sanitarios y pluviales'],interior:['Diseño de interiores: distribución, acabados y mobiliario'],paisaje:['Diseño paisajístico y planos de áreas exteriores'],visor3d:['Enlace a visor 3D interactivo (rotación y recorrido)'],render:['Renders 3D del proyecto'],pap:['Memoria y documentación técnica','Set impreso + archivos PDF'],tram:['Gestión de permisos ante Ayuntamiento']} },
     en:{ cotizacion:'Quotation', factura:'Invoice', dptCot:'Technical design & drawings', dptFac:'Tax credit invoice',
       lblNo:'No.', lblFecha:'Date', lblValida:'Valid', valida:'15 days', cliente:'Client', proyecto:'Project',
       propuesta:'Professional services proposal', rncCedula:'Tax ID: ', niveles:'levels', m2tot:'m² total',
       hServicios:'Services', hEntregables:'Deliverables', smTodo:'All included', hProceso:'Process', hCondiciones:'Conditions', smPagoAlcance:'Payment · Scope',
       partida:'item', partidas:'items', notas:'Notes', capPA:'Lump sum', etapa:'stage', etapas:'stages',
       subtotal:'Subtotal', descuento:'Discount', itbis:'VAT (18%)', total:'Total', totalTag:'Investment in design & technical drawings',
-      ctPago:'Payment terms', pay1:'Down payment to start', pay2:'Preliminary design approved', pay3:'Delivery of stamped drawings',
+      ctPago:'Payment terms', pay1:'Down payment to start', pay3:'Delivery of stamped drawings',
       ctAlcance:'Scope & exclusions', cbAlcanceTram:'<strong>Permitting:</strong> covers only the management of the process. Does not include official taxes or fees, which are paid to the authorities during processing.', cbAlcanceBase:'<strong>Not included:</strong> soil studies, topographic survey, or permits before institutions other than the City Hall, unless otherwise agreed.',
-      ctNormativa:'Code compliance', cbNormativa:'Each drawing is delivered in compliance with current regulations <strong>(R-021 / MOPC)</strong>, ready for permit processing without rework. All of the above is included in the total; no separate charge is billed.',
+      ctNormativa:'Code compliance', cbNormativa:'Each drawing is delivered in compliance with current regulations <strong>(R-021 / MOPC)</strong>, ready for permit processing.',
       ctValidez:'Validity', cbValidez:'This proposal is valid for <strong>15 days</strong> from the date of issue.',
+      terminosH:'Terms & conditions',
+      terminos:['A 60% deposit of the total cost is required to begin the project.','The remaining 40% must be paid in full before the final drawings are delivered.','Up to five (5) revisions of the architectural design are included. Once the proposal is approved, any later modification may be subject to additional charges.','Modifications or additions, such as changes to the original geometry of the project, alterations to the layout, addition or removal of spaces, or any task not covered in this proposal, will be considered additional work and will incur additional costs.','No refunds will be accepted once work has begun.','Any payment made to start the project will be considered acceptance of the terms and conditions set out here, even if no physical signature is provided.','This proposal is subject to change after the stated expiration date.'],
       closing:'Once this proposal is approved, we begin immediately with the survey and preliminary design.', aprobado:'Approved by · Client', fechaAccept:'Date',
       svc:{levarq:'Architectural survey',arq:'Architectural design & drawings',levest:'Structural survey',est:'Structural design & drawings',elec:'Electrical design & drawings',san:'Plumbing design & drawings',interior:'Interior design',paisaje:'Landscape design',visor3d:'Interactive online 3D viewer',render:'3D renders',pap:'Documentation & deliverables',tram:'Permit processing'},
-      deliv:{levarq:['Architectural survey of current state'],arq:['Architectural design and drawing set'],levest:['Structural survey of current state'],est:['Stamped structural drawings'],elec:['Electrical drawings'],san:['Plumbing & storm drainage drawings'],interior:['Interior design: layout, finishes and furniture'],paisaje:['Landscape design and exterior area drawings'],visor3d:['Link to interactive 3D viewer (rotate and explore)'],render:['3D renders of the project'],pap:['Technical report & documentation','Printed set + PDF/DWG files'],tram:['Permit processing before City Hall']} }
+      deliv:{levarq:['Architectural survey of current state'],arq:['Architectural design and drawing set'],levest:['Structural survey of current state'],est:['Stamped structural drawings'],elec:['Electrical drawings'],san:['Plumbing & storm drainage drawings'],interior:['Interior design: layout, finishes and furniture'],paisaje:['Landscape design and exterior area drawings'],visor3d:['Link to interactive 3D viewer (rotate and explore)'],render:['3D renders of the project'],pap:['Technical report & documentation','Printed set + PDF files'],tram:['Permit processing before City Hall']} }
   };
   const T = ()=> DOC_T[docLang];
   const DEFAULT_PROC = {
@@ -864,9 +871,10 @@
     $('lbl-cliente').textContent=d.cliente; $('lbl-proyecto').textContent=d.proyecto; $('doc-propuesta').textContent=d.propuesta;
     $('sh-servicios').textContent=d.hServicios; $('sh-entregables').textContent=d.hEntregables; $('sh-entregables-sm').textContent=d.smTodo;
     $('sh-proceso').textContent=d.hProceso; $('sh-condiciones').textContent=d.hCondiciones; $('sh-cond-sm').textContent=d.smPagoAlcance;
-    $('ct-pago').textContent=d.ctPago; $('pay1').textContent=d.pay1; $('pay2').textContent=d.pay2; $('pay3').textContent=d.pay3;
+    $('ct-pago').textContent=d.ctPago; $('pay1').textContent=d.pay1; $('pay3').textContent=d.pay3;
     $('ct-alcance').textContent=d.ctAlcance;
     $('ct-normativa').textContent=d.ctNormativa; $('cb-normativa').innerHTML=d.cbNormativa;
+    $('sh-terminos').textContent=d.terminosH; $('terms-list').innerHTML=d.terminos.map(t=>'<li>'+t+'</li>').join('');
     $('ct-validez').textContent=d.ctValidez; $('cb-validez').innerHTML=d.cbValidez;
     if(empresaData && empresaData.validez_dias){
       const dv=empresaData.validez_dias, en=state.lang==='en';
