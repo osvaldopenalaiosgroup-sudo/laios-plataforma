@@ -108,7 +108,7 @@
   .content{padding:0;display:flex;flex-direction:column;gap:26px;}
   /* cada hoja es una página real: misma proporción carta, ancla su contenido al pie */
   .page1,.page2{background:var(--paper);box-shadow:0 24px 60px -28px rgba(19,47,51,.5);min-height:11in;padding:0.6in 0.8in;display:flex;flex-direction:column;}
-  .page1 #total-block{margin-top:auto;}     /* el total siempre aterriza al pie de la hoja 1 */
+  .page1 #total-block{margin-top:6px;}      /* el total va justo debajo de los servicios, sin hueco */
   .page2 .foot{margin-top:auto;}            /* el pie de página siempre al fondo de la hoja 2 */
 
   .content{padding:0;}
@@ -316,6 +316,7 @@
   #topbar .tb-logout{font-family:'IBM Plex Mono';font-size:11px;background:none;border:1px solid rgba(193,187,170,.3);color:var(--bone);border-radius:6px;padding:5px 10px;cursor:pointer;}
 
   #cotizador-view .panel{top:54px;height:calc(100vh - 54px);}
+  html.emb #cotizador-view .panel{top:0;height:100vh;}   /* en la plataforma no hay barra superior: sin hueco arriba */
 
   #dashboard-view{padding:20px 16px 60px;max-width:760px;margin:0 auto;}
   #clientes-view{padding:20px 16px 60px;max-width:760px;margin:0 auto;}
