@@ -99,6 +99,19 @@
   .adv-grid .gsep{grid-column:1/-1;border-top:1px dashed rgba(193,187,170,.22);margin:3px 0;}
 
   .panel-actions{display:flex;gap:8px;margin-top:18px;}
+  /* Estados: cuadrícula pareja, botones del mismo tamaño */
+  #estadoSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:none;border:none;padding:0;border-radius:0;}
+  #estadoSeg button{padding:9px 4px;font-size:10.5px;border-radius:10px;border:1px solid rgba(193,187,170,.28);background:rgba(255,255,255,.05);text-align:center;white-space:nowrap;}
+  #estadoSeg button:hover{background:rgba(255,255,255,.1);}
+  #estadoSeg button.active{background:var(--gold);color:var(--teal);border-color:var(--gold);}
+  /* Documento: moneda + acciones del mismo alto y proporción */
+  .seg.seg-full{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;padding:3px;}
+  .seg.seg-full button{padding:9px 0;border-radius:9px;text-align:center;font-size:11.5px;}
+  .doc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+  .vc-btn{height:44px;border-radius:999px !important;font-family:'IBM Plex Mono';font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;padding:0 8px;flex:none;}
+  .vc-sec{background:transparent;color:var(--bone);border:1.5px solid rgba(193,187,170,.45);}
+  .vc-sec:hover{background:rgba(255,255,255,.08);}
+  .vc-main{border:none;}
   .pdf-btn{flex:1;font-family:'IBM Plex Mono';font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--gold);color:var(--teal);border:none;border-radius:999px;cursor:pointer;transition:background .16s var(--ease);}
   .pdf-btn:hover{background:#c9920f;}
 
@@ -688,12 +701,15 @@
     <button type="button" class="ghost-btn" id="btn-dup" style="display:none">Duplicar como nueva</button>
     <button type="button" class="ghost-btn danger" id="btn-borrar" style="display:none">Borrar cotización</button>
 
-    <button type="button" class="pdf-btn" id="btn-vista" style="margin-top:10px;background:var(--teal-soft);color:#fff;">Vista completa</button>
-
-    <div class="panel-actions">
-      <div class="seg" id="curSeg" role="group" aria-label="Moneda"><button type="button" class="active" data-cur="RD" aria-pressed="true">RD$</button><button type="button" data-cur="USD" aria-pressed="false">USD</button></div>
-      <button type="button" class="pdf-btn" id="btn-pdf">Descargar PDF</button>
-      <button type="button" class="ghost-btn" id="btn-wa" style="margin-top:8px">Enviar por WhatsApp</button>
+    <hr>
+    <div class="sec-label">Documento</div>
+    <div class="field">
+      <label style="display:block;margin-bottom:6px;">Moneda del PDF</label>
+      <div class="seg seg-full" id="curSeg" role="group" aria-label="Moneda"><button type="button" class="active" data-cur="RD" aria-pressed="true">RD$</button><button type="button" data-cur="USD" aria-pressed="false">USD</button></div>
+    </div>
+    <div class="doc-actions">
+      <button type="button" class="vc-btn vc-sec" id="btn-vista">Vista completa</button>
+      <button type="button" class="vc-btn vc-main pdf-btn" id="btn-pdf">Descargar PDF</button>
     </div>
   </aside>
 
@@ -1871,7 +1887,6 @@
   $('btn-nuevo-cliente').addEventListener('click', nuevoCliente);
   $('estadoSeg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) setEstadoSeg(b.dataset.e); });
   $('btn-dup').addEventListener('click',duplicarCotizacion);
-  $('btn-wa').addEventListener('click',enviarWhatsApp);
   $('dash-filters').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashFilter=b.dataset.f; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashTable(); });
   $('period-seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; dashPeriod=b.dataset.p; [...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b)); renderDashboard(); });
   function elegirMes(ym){ dashPeriod='sel'; dashMonth=ym; document.querySelectorAll('#period-seg button').forEach(x=>x.classList.remove('active')); renderDashboard(); }
